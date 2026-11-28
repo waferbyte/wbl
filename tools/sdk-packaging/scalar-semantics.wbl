@@ -1,0 +1,76 @@
+source __
+copy __
+set to Emit for value
+    n = sizeOF(value)
+    i = 1
+    one = 1
+    do while i <= n
+        remaining = n - i + 1
+        count = 8
+        if remaining < count
+            count = remaining
+        end if
+        part = IN(value, i, count, b)
+        word = part + 0
+        get call linux.FileWrite for one, word, count to wrote, error
+        if error ! 0 or wrote ! count
+            fail 91
+        end if
+        i = i + count
+    loop
+done
+set to EmitWord for word
+    one = 1
+    eight = 8
+    get call linux.FileWrite for one, word, eight to wrote, error
+done
+get from Dive for depth, value to answer
+    if depth = 0
+        answer = sizeOF(value)
+    else
+        value = IN(source, 1, 4, b)
+        depth = depth - 1
+        get call Dive for depth, value to answer
+        answer = answer + 1
+    end if
+done
+get from Increment for value to answer
+    value = value + 1
+    answer = value
+done
+set to Start for
+    n = 9001
+    set call memory.__ResizeZero for source, n
+    offset = 8192
+    byte = 128
+    set call memory.__WriteByte for source, offset, byte
+    copy = source
+    byte = 65
+    set call memory.__WriteByte for copy, offset, byte
+    start = 8193
+    one = 1
+    value = IN(source, start, one, b)
+    set call EmitWord for value
+    value = IN(copy, start, one, b)
+    set call EmitWord for value
+    depth = 3
+    get call Dive for depth, source to answer
+    set call EmitWord for answer
+    set call EmitWord for depth
+    n = sizeOF(source)
+    set call EmitWord for n
+    scalar = 42
+    pointer = addressAT(scalar)
+    aDDRESS(pointer) = 77
+    observed = AT(pointer)
+    set call EmitWord for observed
+    get call Increment for scalar to scalar
+    set call EmitWord for scalar
+    literal = 123456789
+    repeated = 123456789
+    set call EmitWord for literal
+    set call EmitWord for repeated
+    set call Emit for source
+    set call Emit for copy
+    success 0
+done

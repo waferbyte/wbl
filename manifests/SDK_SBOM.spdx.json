@@ -1,0 +1,292 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "comment": "Normalized build metadata; not a signing or public-release date. Copyright ownership is not inferred from organization name.",
+    "created": "2026-11-27T00:00:00Z",
+    "creators": [
+      "Organization: Shree Nigam Sahasrara Private Limited",
+      "Tool: sdk-packaging/final-freeze/assemble.py"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://waferbyte.com/spdx/sdk2/final01/c653145fd4dcb70bf4112c8f92c3029bd67cfc1c",
+  "name": "waferbyte-sdk-2.0.0-linux-x86_64",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-wblc",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "122f9436a3467aa6ff815f3813a6eea357f5714ee750e244d7493d779cf474a6"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "wblc",
+      "versionInfo": "1.2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-wblls",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "07c1f4fdfe55c99d6478c85e6f8bfde1b5348dbeacc85171229549bc20cebe6e"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "wblls",
+      "versionInfo": "0.6.0"
+    },
+    {
+      "SPDXID": "SPDXRef-wbldbg",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c8ed0b9688fe7796b4003956acff6abc6a5227a58056566914c82472859c863e"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "wbldbg",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-importMaintenance",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8ac4d0a3d4469f671b4cf5ff65ccb0d9596a582fd299078b240c861ffe3111f7"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "importMaintenance",
+      "versionInfo": "1.0.2"
+    },
+    {
+      "SPDXID": "SPDXRef-vscodiumExtension",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4bc516b013e80c0dd6896df008e780682937a04e5dfdad8ae565e4500a1d4ba5"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "vscodiumExtension",
+      "versionInfo": "0.9.0"
+    },
+    {
+      "SPDXID": "SPDXRef-library",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "WBL public libraries",
+      "versionInfo": "2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-spec",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "CC-BY-4.0",
+      "name": "WBL specification/documentation",
+      "versionInfo": "1.2"
+    },
+    {
+      "SPDXID": "SPDXRef-go",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSD-3-Clause",
+      "name": "Go runtime and standard library",
+      "versionInfo": "1.27.4"
+    },
+    {
+      "SPDXID": "SPDXRef-node0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "balanced-match",
+      "versionInfo": "1.0.2"
+    },
+    {
+      "SPDXID": "SPDXRef-node1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "brace-expansion",
+      "versionInfo": "2.1.7"
+    },
+    {
+      "SPDXID": "SPDXRef-node2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "ISC",
+      "name": "minimatch",
+      "versionInfo": "5.1.9"
+    },
+    {
+      "SPDXID": "SPDXRef-node3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "ISC",
+      "name": "semver",
+      "versionInfo": "7.8.5"
+    },
+    {
+      "SPDXID": "SPDXRef-node4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "vscode-jsonrpc",
+      "versionInfo": "8.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-node5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "vscode-languageclient",
+      "versionInfo": "8.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-node6",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "vscode-languageserver-protocol",
+      "versionInfo": "3.17.3"
+    },
+    {
+      "SPDXID": "SPDXRef-node7",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "vscode-languageserver-types",
+      "versionInfo": "3.17.3"
+    },
+    {
+      "SPDXID": "SPDXRef-publisher-verifier",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "15cc8ca205a19b534caa9b1b00b5a1572034f1e8e1ce643bc05c3251b0ce8f49"
+        }
+      ],
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MPL-2.0",
+      "name": "Waferbyte standalone publisher verifier"
+    }
+  ],
+  "relationships": [
+    {
+      "relatedSpdxElement": "SPDXRef-wblc",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-wblls",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-wbldbg",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-importMaintenance",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-vscodiumExtension",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-library",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-spec",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-go",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node0",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node1",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node2",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node3",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node4",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node5",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node6",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-node7",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-publisher-verifier",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    }
+  ],
+  "spdxVersion": "SPDX-2.3"
+}

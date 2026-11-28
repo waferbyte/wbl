@@ -1,0 +1,184 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+get from __WriteByte for buffer, offset, byte to updatedValue
+    __paer___WriteByte_zero = 0
+    __paer___WriteByte_buffer __
+    __paer___WriteByte_length = sizeOF(buffer)
+    get call memory.__WithRange for buffer, __paer___WriteByte_zero, buffer, __paer___WriteByte_zero, __paer___WriteByte_length to __paer___WriteByte_buffer
+    get call memory.__WithByte for __paer___WriteByte_buffer, offset, byte to __paer___WriteByte_buffer
+    __paer___WriteByte_length = sizeOF(__paer___WriteByte_buffer)
+    get call memory.__WithRange for __paer___WriteByte_buffer, __paer___WriteByte_zero, __paer___WriteByte_buffer, __paer___WriteByte_zero, __paer___WriteByte_length to updatedValue
+done
+
+get from Copy for source to destination
+    copyZero = 0
+    copyLength = sizeOF(source)
+    . The checked result primitive validates and copies the whole logical value.
+    . No additional full-value staging/publish copy is needed for this operation.
+    get call memory.__WithRange for source, copyZero, source, copyZero, copyLength to destination
+done
+
+get from Fill for value, byteValue to destination
+    __paer_Fill_zero = 0
+    __paer_Fill_destination __
+    __paer_Fill_length = sizeOF(value)
+    get call memory.__WithRange for value, __paer_Fill_zero, value, __paer_Fill_zero, __paer_Fill_length to __paer_Fill_destination
+    work_get_Fill_length = sizeOF(__paer_Fill_destination)
+    if work_get_Fill_length = 0
+        get call memory.__Zeroed for work_get_Fill_length to __paer_Fill_destination
+    else
+        work_get_Fill_padded = work_get_Fill_length + 8
+        work_get_Fill_scratch __
+        get call memory.__Zeroed for work_get_Fill_padded to work_get_Fill_scratch
+        . Seed one byte, then double a validated nonoverlapping prefix.
+        . Each copied byte is written once; no per-byte fragment rediscovery.
+        zero = 0
+        get call __WriteByte for work_get_Fill_scratch, zero, byteValue to work_get_Fill_scratch
+        filled = 1
+        do while filled < work_get_Fill_length
+            remaining = work_get_Fill_length - filled
+            count = filled
+            if remaining < count
+                count = remaining
+            end if
+            get call memory.__WithRange for work_get_Fill_scratch, zero, work_get_Fill_scratch, filled, count to work_get_Fill_scratch
+            filled = filled + count
+        loop
+        __paer_Fill_destination = IN(work_get_Fill_scratch, 1, work_get_Fill_length, b)
+    end if
+    __paer_Fill_length = sizeOF(__paer_Fill_destination)
+    get call memory.__WithRange for __paer_Fill_destination, __paer_Fill_zero, __paer_Fill_destination, __paer_Fill_zero, __paer_Fill_length to destination
+done
+
+get from Compare for left, right to result
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    work_get_Compare_index = 0
+    limit = leftSize
+    if rightSize < limit
+        limit = rightSize
+    end if
+    result = 0
+    do while work_get_Compare_index < limit
+        get call __ByteAt for left, work_get_Compare_index to leftByte
+        get call __ByteAt for right, work_get_Compare_index to rightByte
+        if leftByte < rightByte
+            result = -1
+            exit loop
+        else
+            if leftByte > rightByte
+                result = 1
+                exit loop
+            end if
+        end if
+        work_get_Compare_index = work_get_Compare_index + 1
+    loop
+    if result = 0
+        if leftSize < rightSize
+            result = -1
+        else
+            if leftSize > rightSize
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from Equal for left, right to result
+    get call Compare for left, right to comparison
+    if comparison = 0
+        result = 1
+    else
+        result = 0
+    end if
+done
+
+get from Search for source, pattern to index
+    sourceSize = sizeOF(source)
+    patternSize = sizeOF(pattern)
+    index = 0
+    if patternSize = 0
+        index = 1
+    else
+        if patternSize > sourceSize
+            index = 0
+        else
+            last = sourceSize - patternSize
+            outer = 0
+            found = 0
+            do while outer <= last
+                inner = 0
+                match = 1
+                do while inner < patternSize
+                    sourceOffset = outer + inner
+                    get call __ByteAt for source, sourceOffset to sourceByte
+                    get call __ByteAt for pattern, inner to patternByte
+                    if sourceByte ! patternByte
+                        match = 0
+                        exit loop
+                    end if
+                    inner = inner + 1
+                loop
+                if match = 1
+                    index = outer + 1
+                    found = 1
+                    exit loop
+                end if
+                outer = outer + 1
+            loop
+            if found = 0
+                index = 0
+            end if
+        end if
+    end if
+done
+
+get from Reverse for source to destination
+    __paer_Reverse_destination __
+    work_get_Reverse_sourceChunk __
+    work_get_Reverse_reversedChunk __
+    __paer_Reverse_zero = 0
+    work_get_Reverse_length = sizeOF(source)
+    . Exact-sized private result;the caller source remains intact until publication.
+    get call memory.__Zeroed for work_get_Reverse_length to __paer_Reverse_destination
+    work_get_Reverse_remaining = work_get_Reverse_length
+    work_get_Reverse_writeOffset = 0
+    do while work_get_Reverse_remaining > 0
+        . Bound word-helper traversal to a copied4096-byte window.
+        work_get_Reverse_chunkLength = work_get_Reverse_remaining
+        if work_get_Reverse_chunkLength > 4096
+            work_get_Reverse_chunkLength = 4096
+        end if
+        work_get_Reverse_start = work_get_Reverse_remaining - work_get_Reverse_chunkLength
+        work_get_Reverse_sourceChunk = IN(source, work_get_Reverse_start + 1, work_get_Reverse_chunkLength, b)
+        get call memory.__Zeroed for work_get_Reverse_chunkLength to work_get_Reverse_reversedChunk
+        work_get_Reverse_index = 0
+        . Eight bytes is the existing raw-word API contract;no target import.
+        do while work_get_Reverse_index + 8 <= work_get_Reverse_chunkLength
+            work_get_Reverse_readOffset = work_get_Reverse_chunkLength - work_get_Reverse_index - 8
+            get call memory.__ReadWordRaw for work_get_Reverse_sourceChunk, work_get_Reverse_readOffset to work_get_Reverse_word
+            work_get_Reverse_reversedWord = (work_get_Reverse_word shl 56) xor (((work_get_Reverse_word shl 48) shr 56) shl 48) xor (((work_get_Reverse_word shl 40) shr 56) shl 40) ~
+                xor (((work_get_Reverse_word shl 32) shr 56) shl 32) xor (((work_get_Reverse_word shl 24) shr 56) shl 24) xor (((work_get_Reverse_word shl 16) shr 56) shl 16) ~
+                xor (((work_get_Reverse_word shl 8) shr 56) shl 8) xor (work_get_Reverse_word shr 56)
+            get call memory.__WithWordRaw for work_get_Reverse_reversedChunk, work_get_Reverse_index, work_get_Reverse_reversedWord to work_get_Reverse_reversedChunk
+            work_get_Reverse_index = work_get_Reverse_index + 8
+        loop
+        do while work_get_Reverse_index < work_get_Reverse_chunkLength
+            work_get_Reverse_readOffset = work_get_Reverse_chunkLength - work_get_Reverse_index - 1
+            get call memory.__ReadByte for work_get_Reverse_sourceChunk, work_get_Reverse_readOffset to work_get_Reverse_byte
+            get call memory.__WithByte for work_get_Reverse_reversedChunk, work_get_Reverse_index, work_get_Reverse_byte to work_get_Reverse_reversedChunk
+            work_get_Reverse_index = work_get_Reverse_index + 1
+        loop
+        get call memory.__WithRange for work_get_Reverse_reversedChunk, __paer_Reverse_zero, __paer_Reverse_destination, work_get_Reverse_writeOffset, work_get_Reverse_chunkLength to __paer_Reverse_destination
+        work_get_Reverse_writeOffset = work_get_Reverse_writeOffset + work_get_Reverse_chunkLength
+        work_get_Reverse_remaining = work_get_Reverse_start
+    loop
+    . Release the last windows before the single explicit-result publication.
+    work_get_Reverse_sourceChunk = 0
+    work_get_Reverse_reversedChunk = 0
+    get call memory.__WithRange for __paer_Reverse_destination, __paer_Reverse_zero, __paer_Reverse_destination, __paer_Reverse_zero, work_get_Reverse_length to destination
+done

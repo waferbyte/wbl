@@ -1,0 +1,7 @@
+import lib/message.wbl 1c6d0a2e3ef86e24fb58ea83fa957cd460b74ef0148cb74469add64facbc1e8b as internal as message
+
+set to Start for
+    get call message.Answer to answer
+    status = answer - 42
+    success status
+done

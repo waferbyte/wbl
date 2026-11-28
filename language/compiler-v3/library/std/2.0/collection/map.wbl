@@ -1,0 +1,529 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+__mapCountOffset = 0
+__mapBucketCountOffset = 8
+__mapUsedOffset = 16
+__mapHeaderSize = 24
+__mapBucketWordSize = 8
+__mapEntryHeaderSize = 32
+__mapEntryKeyLengthOffset = 0
+__mapEntryValueLengthOffset = 8
+__mapEntryActiveOffset = 16
+__mapEntryHashOffset = 24
+__mapInitialBuckets = 16
+__mapInitialPayloadBytes = 1024
+__mapBucketEmpty = 0
+__mapBucketDeleted = 1
+__mapEntryPointerBias = 2
+__mapZero = 0
+__mapOne = 1
+__mapWordBytes = 8
+__mapFnvOffset = -3750763034362895579
+__mapFnvPrime = 1099511628211
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+get from __WriteByte for value, offset, byte to updatedValue
+    get call memory.__WithByte for value, offset, byte to updatedValue
+done
+
+get from __ReadWord for value, offset to result
+    get call memory.__ReadWordRaw for value, offset to result
+done
+
+get from __WriteWord for value, offset, word to updatedValue
+    get call memory.__WithWordRaw for value, offset, word to updatedValue
+done
+
+get from __TouchMap for map to updatedMap
+    __paer___TouchMap_zero = 0
+    __paer___TouchMap_map __
+    __paer___TouchMap_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer___TouchMap_zero, map, __paer___TouchMap_zero, __paer___TouchMap_length to __paer___TouchMap_map
+    marker = 0
+    get call __ByteAt for __paer___TouchMap_map, __mapZero to marker
+    get call memory.__WithByte for __paer___TouchMap_map, __mapZero, marker to __paer___TouchMap_map
+    __paer___TouchMap_length = sizeOF(__paer___TouchMap_map)
+    get call memory.__WithRange for __paer___TouchMap_map, __paer___TouchMap_zero, __paer___TouchMap_map, __paer___TouchMap_zero, __paer___TouchMap_length to updatedMap
+done
+
+get from __EntryStart for bucketCount to offset
+    bucketBytes = bucketCount * __mapBucketWordSize
+    offset = __mapHeaderSize + bucketBytes
+done
+
+get from __BucketOffset for bucket to offset
+    offset = bucket * __mapBucketWordSize
+    offset = offset + __mapHeaderSize
+done
+
+get from __EntrySizeFor for key, value to entrySize
+    work_get___EntrySizeFor_keyLength = sizeOF(key)
+    work_get___EntrySizeFor_valueLength = sizeOF(value)
+    entrySize = __mapEntryHeaderSize + work_get___EntrySizeFor_keyLength
+    entrySize = entrySize + work_get___EntrySizeFor_valueLength
+done
+
+get from __EntrySizeAt for map, entryOffset to entrySize
+    work_get___EntrySizeAt_keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    work_get___EntrySizeAt_valueLengthOffset = entryOffset + __mapEntryValueLengthOffset
+    get call __ReadWord for map, work_get___EntrySizeAt_keyLengthOffset to work_get___EntrySizeAt_keyLength
+    get call __ReadWord for map, work_get___EntrySizeAt_valueLengthOffset to work_get___EntrySizeAt_valueLength
+    entrySize = __mapEntryHeaderSize + work_get___EntrySizeAt_keyLength
+    entrySize = entrySize + work_get___EntrySizeAt_valueLength
+done
+
+get from __InitializeSized for bucketCount, totalSize to map
+    __paer___InitializeSized_zero = 0
+    __paer___InitializeSized_map __
+    get call __EntryStart for bucketCount to work_get___InitializeSized_entryStart
+    if totalSize < work_get___InitializeSized_entryStart
+        totalSize = work_get___InitializeSized_entryStart
+    end if
+    get call memory.__Zeroed for totalSize to __paer___InitializeSized_map
+    get call __WriteWord for __paer___InitializeSized_map, __mapCountOffset, __mapZero to __paer___InitializeSized_map
+    get call __WriteWord for __paer___InitializeSized_map, __mapBucketCountOffset, bucketCount to __paer___InitializeSized_map
+    get call __WriteWord for __paer___InitializeSized_map, __mapUsedOffset, work_get___InitializeSized_entryStart to __paer___InitializeSized_map
+    __paer___InitializeSized_length = sizeOF(__paer___InitializeSized_map)
+    get call memory.__WithRange for __paer___InitializeSized_map, __paer___InitializeSized_zero, __paer___InitializeSized_map, __paer___InitializeSized_zero, __paer___InitializeSized_length to map
+done
+
+get from __InitializeBuckets for bucketCount to map
+    __paer___InitializeBuckets_zero = 0
+    __paer___InitializeBuckets_map __
+    get call __EntryStart for bucketCount to work_get___InitializeBuckets_entryStart
+    totalSize = work_get___InitializeBuckets_entryStart + __mapInitialPayloadBytes
+    get call __InitializeSized for bucketCount, totalSize to __paer___InitializeBuckets_map
+    __paer___InitializeBuckets_length = sizeOF(__paer___InitializeBuckets_map)
+    get call memory.__WithRange for __paer___InitializeBuckets_map, __paer___InitializeBuckets_zero, __paer___InitializeBuckets_map, __paer___InitializeBuckets_zero, __paer___InitializeBuckets_length to map
+done
+
+get from __EnsureByteCapacity for map, requiredSize to updatedMap
+    __paer___EnsureByteCapacity_zero = 0
+    __paer___EnsureByteCapacity_map __
+    __paer___EnsureByteCapacity_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer___EnsureByteCapacity_zero, map, __paer___EnsureByteCapacity_zero, __paer___EnsureByteCapacity_length to __paer___EnsureByteCapacity_map
+    currentSize = sizeOF(__paer___EnsureByteCapacity_map)
+    if currentSize < requiredSize
+        work_get___EnsureByteCapacity_newSize = currentSize
+        if work_get___EnsureByteCapacity_newSize = 0
+            work_get___EnsureByteCapacity_newSize = requiredSize
+        end if
+        do while work_get___EnsureByteCapacity_newSize < requiredSize
+            work_get___EnsureByteCapacity_newSize = work_get___EnsureByteCapacity_newSize * 2
+        loop
+        scratch __
+        get call memory.__Zeroed for work_get___EnsureByteCapacity_newSize to scratch
+        get call memory.__WithRange for __paer___EnsureByteCapacity_map, __mapZero, scratch, __mapZero, currentSize to scratch
+        __paer___EnsureByteCapacity_map = scratch
+    end if
+    __paer___EnsureByteCapacity_length = sizeOF(__paer___EnsureByteCapacity_map)
+    get call memory.__WithRange for __paer___EnsureByteCapacity_map, __paer___EnsureByteCapacity_zero, __paer___EnsureByteCapacity_map, __paer___EnsureByteCapacity_zero, __paer___EnsureByteCapacity_length to updatedMap
+done
+
+get from __HashBytes for value to hash
+    hash = __mapFnvOffset
+    length = sizeOF(value)
+    if length = __mapWordBytes
+        work_get___HashBytes_index = 0
+        do while work_get___HashBytes_index < __mapWordBytes
+            shift = work_get___HashBytes_index * 8
+            shifted = value shr shift
+            work_get___HashBytes_byte = shifted % 256
+            if work_get___HashBytes_byte < 0
+                work_get___HashBytes_byte = work_get___HashBytes_byte + 256
+            end if
+            hash = hash xor work_get___HashBytes_byte
+            hash = hash * __mapFnvPrime
+            work_get___HashBytes_index = work_get___HashBytes_index + 1
+        loop
+    else
+        work_get___HashBytes_index = 0
+        do while work_get___HashBytes_index < length
+            get call __ByteAt for value, work_get___HashBytes_index to work_get___HashBytes_byte
+            hash = hash xor work_get___HashBytes_byte
+            hash = hash * __mapFnvPrime
+            work_get___HashBytes_index = work_get___HashBytes_index + 1
+        loop
+    end if
+done
+
+get from __HashEntryKey for map, entryOffset, keyLength to hash
+    hash = __mapFnvOffset
+    work_get___HashEntryKey_index = 0
+    work_get___HashEntryKey_keyOffset = entryOffset + __mapEntryHeaderSize
+    do while work_get___HashEntryKey_index < keyLength
+        position = work_get___HashEntryKey_keyOffset + work_get___HashEntryKey_index
+        get call __ByteAt for map, position to work_get___HashEntryKey_byte
+        hash = hash xor work_get___HashEntryKey_byte
+        hash = hash * __mapFnvPrime
+        work_get___HashEntryKey_index = work_get___HashEntryKey_index + 1
+    loop
+done
+
+get from __BucketIndexForHash for hash, bucketCount to bucket
+    bucket = hash % bucketCount
+    if bucket < 0
+        bucket = bucket + bucketCount
+    end if
+done
+
+get from __BucketIndex for key, bucketCount to bucket
+    get call __HashBytes for key to hash
+    get call __BucketIndexForHash for hash, bucketCount to bucket
+done
+
+get from __EntryMatches for map, entryOffset, key, keyHash to matched
+    matched = 0
+    work_get___EntryMatches_activeOffset = entryOffset + __mapEntryActiveOffset
+    get call __ReadWord for map, work_get___EntryMatches_activeOffset to work_get___EntryMatches_active
+    if work_get___EntryMatches_active = 1
+        work_get___EntryMatches_keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+        get call __ReadWord for map, work_get___EntryMatches_keyLengthOffset to work_get___EntryMatches_keyLength
+        keySize = sizeOF(key)
+        if work_get___EntryMatches_keyLength = keySize
+            work_get___EntryMatches_hashOffset = entryOffset + __mapEntryHashOffset
+            get call __ReadWord for map, work_get___EntryMatches_hashOffset to entryHash
+            if entryHash = keyHash
+                work_get___EntryMatches_keyOffset = entryOffset + __mapEntryHeaderSize
+                if work_get___EntryMatches_keyLength = __mapWordBytes
+                    get call __ReadWord for map, work_get___EntryMatches_keyOffset to storedWord
+                    if storedWord = key
+                        matched = 1
+                    end if
+                else
+                    work_get___EntryMatches_index = 0
+                    matched = 1
+                    do while work_get___EntryMatches_index < work_get___EntryMatches_keyLength
+                        storedPosition = work_get___EntryMatches_keyOffset + work_get___EntryMatches_index
+                        get call __ByteAt for map, storedPosition to storedByte
+                        get call __ByteAt for key, work_get___EntryMatches_index to keyByte
+                        if storedByte ! keyByte
+                            matched = 0
+                            exit loop
+                        end if
+                        work_get___EntryMatches_index = work_get___EntryMatches_index + 1
+                    loop
+                end if
+            end if
+        end if
+    end if
+done
+
+get from __FindSlot for map, key, keyHash to slot, entryOffset, found
+    get call __ReadWord for map, __mapBucketCountOffset to work_get___FindSlot_bucketCount
+    get call __BucketIndexForHash for keyHash, work_get___FindSlot_bucketCount to work_get___FindSlot_bucket
+    firstDeleted = -1
+    work_get___FindSlot_probes = 0
+    slot = -1
+    entryOffset = 0
+    found = 0
+    do while work_get___FindSlot_probes < work_get___FindSlot_bucketCount
+        get call __BucketOffset for work_get___FindSlot_bucket to work_get___FindSlot_bucketOffset
+        get call __ReadWord for map, work_get___FindSlot_bucketOffset to work_get___FindSlot_bucketWord
+        if work_get___FindSlot_bucketWord = __mapBucketEmpty
+            if firstDeleted >= 0
+                slot = firstDeleted
+            else
+                slot = work_get___FindSlot_bucket
+            end if
+            exit loop
+        else
+            if work_get___FindSlot_bucketWord = __mapBucketDeleted
+                if firstDeleted < 0
+                    firstDeleted = work_get___FindSlot_bucket
+                end if
+            else
+                candidateOffset = work_get___FindSlot_bucketWord - __mapEntryPointerBias
+                get call __EntryMatches for map, candidateOffset, key, keyHash to matched
+                if matched = 1
+                    slot = work_get___FindSlot_bucket
+                    entryOffset = candidateOffset
+                    found = 1
+                    exit loop
+                end if
+            end if
+        end if
+        work_get___FindSlot_bucket = work_get___FindSlot_bucket + 1
+        if work_get___FindSlot_bucket >= work_get___FindSlot_bucketCount
+            work_get___FindSlot_bucket = 0
+        end if
+        work_get___FindSlot_probes = work_get___FindSlot_probes + 1
+    loop
+    if slot < 0
+        if firstDeleted >= 0
+            slot = firstDeleted
+        else
+            fail 1
+        end if
+    end if
+done
+
+get from __FindEmptyBucketForHash for map, keyHash to slot
+    get call __ReadWord for map, __mapBucketCountOffset to work_get___FindEmptyBucketForHash_bucketCount
+    get call __BucketIndexForHash for keyHash, work_get___FindEmptyBucketForHash_bucketCount to work_get___FindEmptyBucketForHash_bucket
+    work_get___FindEmptyBucketForHash_probes = 0
+    slot = -1
+    do while work_get___FindEmptyBucketForHash_probes < work_get___FindEmptyBucketForHash_bucketCount
+        get call __BucketOffset for work_get___FindEmptyBucketForHash_bucket to work_get___FindEmptyBucketForHash_bucketOffset
+        get call __ReadWord for map, work_get___FindEmptyBucketForHash_bucketOffset to work_get___FindEmptyBucketForHash_bucketWord
+        if work_get___FindEmptyBucketForHash_bucketWord = __mapBucketEmpty
+            slot = work_get___FindEmptyBucketForHash_bucket
+            exit loop
+        else
+            if work_get___FindEmptyBucketForHash_bucketWord = __mapBucketDeleted
+                slot = work_get___FindEmptyBucketForHash_bucket
+                exit loop
+            end if
+        end if
+        work_get___FindEmptyBucketForHash_bucket = work_get___FindEmptyBucketForHash_bucket + 1
+        if work_get___FindEmptyBucketForHash_bucket >= work_get___FindEmptyBucketForHash_bucketCount
+            work_get___FindEmptyBucketForHash_bucket = 0
+        end if
+        work_get___FindEmptyBucketForHash_probes = work_get___FindEmptyBucketForHash_probes + 1
+    loop
+    if slot < 0
+        fail 1
+    end if
+done
+
+get from __WriteEntryAt for map, entryOffset, key, value, keyHash to updatedMap
+    __paer___WriteEntryAt_zero = 0
+    __paer___WriteEntryAt_map __
+    __paer___WriteEntryAt_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer___WriteEntryAt_zero, map, __paer___WriteEntryAt_zero, __paer___WriteEntryAt_length to __paer___WriteEntryAt_map
+    work_get___WriteEntryAt_keyLength = sizeOF(key)
+    work_get___WriteEntryAt_valueLength = sizeOF(value)
+    work_get___WriteEntryAt_keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    work_get___WriteEntryAt_valueLengthOffset = entryOffset + __mapEntryValueLengthOffset
+    work_get___WriteEntryAt_activeOffset = entryOffset + __mapEntryActiveOffset
+    work_get___WriteEntryAt_hashOffset = entryOffset + __mapEntryHashOffset
+    get call __WriteWord for __paer___WriteEntryAt_map, work_get___WriteEntryAt_keyLengthOffset, work_get___WriteEntryAt_keyLength to __paer___WriteEntryAt_map
+    get call __WriteWord for __paer___WriteEntryAt_map, work_get___WriteEntryAt_valueLengthOffset, work_get___WriteEntryAt_valueLength to __paer___WriteEntryAt_map
+    get call __WriteWord for __paer___WriteEntryAt_map, work_get___WriteEntryAt_activeOffset, __mapOne to __paer___WriteEntryAt_map
+    get call __WriteWord for __paer___WriteEntryAt_map, work_get___WriteEntryAt_hashOffset, keyHash to __paer___WriteEntryAt_map
+    work_get___WriteEntryAt_keyOffset = entryOffset + __mapEntryHeaderSize
+    get call memory.__WithRange for key, __mapZero, __paer___WriteEntryAt_map, work_get___WriteEntryAt_keyOffset, work_get___WriteEntryAt_keyLength to __paer___WriteEntryAt_map
+    work_get___WriteEntryAt_valueOffset = work_get___WriteEntryAt_keyOffset + work_get___WriteEntryAt_keyLength
+    get call memory.__WithRange for value, __mapZero, __paer___WriteEntryAt_map, work_get___WriteEntryAt_valueOffset, work_get___WriteEntryAt_valueLength to __paer___WriteEntryAt_map
+    __paer___WriteEntryAt_length = sizeOF(__paer___WriteEntryAt_map)
+    get call memory.__WithRange for __paer___WriteEntryAt_map, __paer___WriteEntryAt_zero, __paer___WriteEntryAt_map, __paer___WriteEntryAt_zero, __paer___WriteEntryAt_length to updatedMap
+done
+
+get from __AppendEntryAtSlot for map, key, value, keyHash, slot, countDelta to updatedMap
+    __paer___AppendEntryAtSlot_zero = 0
+    __paer___AppendEntryAtSlot_map __
+    __paer___AppendEntryAtSlot_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer___AppendEntryAtSlot_zero, map, __paer___AppendEntryAtSlot_zero, __paer___AppendEntryAtSlot_length to __paer___AppendEntryAtSlot_map
+    get call __ReadWord for __paer___AppendEntryAtSlot_map, __mapUsedOffset to work_get___AppendEntryAtSlot_used
+    get call __EntrySizeFor for key, value to work_get___AppendEntryAtSlot_entrySize
+    work_get___AppendEntryAtSlot_requiredSize = work_get___AppendEntryAtSlot_used + work_get___AppendEntryAtSlot_entrySize
+    get call __EnsureByteCapacity for __paer___AppendEntryAtSlot_map, work_get___AppendEntryAtSlot_requiredSize to __paer___AppendEntryAtSlot_map
+    get call __WriteEntryAt for __paer___AppendEntryAtSlot_map, work_get___AppendEntryAtSlot_used, key, value, keyHash to __paer___AppendEntryAtSlot_map
+    get call __BucketOffset for slot to work_get___AppendEntryAtSlot_bucketOffset
+    work_get___AppendEntryAtSlot_bucketWord = work_get___AppendEntryAtSlot_used + __mapEntryPointerBias
+    get call __WriteWord for __paer___AppendEntryAtSlot_map, work_get___AppendEntryAtSlot_bucketOffset, work_get___AppendEntryAtSlot_bucketWord to __paer___AppendEntryAtSlot_map
+    work_get___AppendEntryAtSlot_newUsed = work_get___AppendEntryAtSlot_used + work_get___AppendEntryAtSlot_entrySize
+    get call __WriteWord for __paer___AppendEntryAtSlot_map, __mapUsedOffset, work_get___AppendEntryAtSlot_newUsed to __paer___AppendEntryAtSlot_map
+    if countDelta ! 0
+        get call __ReadWord for __paer___AppendEntryAtSlot_map, __mapCountOffset to work_get___AppendEntryAtSlot_count
+        newCount = work_get___AppendEntryAtSlot_count + countDelta
+        get call __WriteWord for __paer___AppendEntryAtSlot_map, __mapCountOffset, newCount to __paer___AppendEntryAtSlot_map
+    end if
+    __paer___AppendEntryAtSlot_length = sizeOF(__paer___AppendEntryAtSlot_map)
+    get call memory.__WithRange for __paer___AppendEntryAtSlot_map, __paer___AppendEntryAtSlot_zero, __paer___AppendEntryAtSlot_map, __paer___AppendEntryAtSlot_zero, __paer___AppendEntryAtSlot_length to updatedMap
+done
+
+get from __AppendEntryFromMap for destination, sourceMap, entryOffset to updatedDestination
+    __paer___AppendEntryFromMap_zero = 0
+    __paer___AppendEntryFromMap_destination __
+    __paer___AppendEntryFromMap_length = sizeOF(destination)
+    get call memory.__WithRange for destination, __paer___AppendEntryFromMap_zero, destination, __paer___AppendEntryFromMap_zero, __paer___AppendEntryFromMap_length to __paer___AppendEntryFromMap_destination
+    work_get___AppendEntryFromMap_keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    get call __ReadWord for sourceMap, work_get___AppendEntryFromMap_keyLengthOffset to work_get___AppendEntryFromMap_keyLength
+    work_get___AppendEntryFromMap_hashOffset = entryOffset + __mapEntryHashOffset
+    get call __ReadWord for sourceMap, work_get___AppendEntryFromMap_hashOffset to work_get___AppendEntryFromMap_keyHash
+    get call __EntrySizeAt for sourceMap, entryOffset to work_get___AppendEntryFromMap_entrySize
+    get call __ReadWord for __paer___AppendEntryFromMap_destination, __mapUsedOffset to work_get___AppendEntryFromMap_used
+    work_get___AppendEntryFromMap_requiredSize = work_get___AppendEntryFromMap_used + work_get___AppendEntryFromMap_entrySize
+    get call __EnsureByteCapacity for __paer___AppendEntryFromMap_destination, work_get___AppendEntryFromMap_requiredSize to __paer___AppendEntryFromMap_destination
+    get call memory.__WithRange for sourceMap, entryOffset, __paer___AppendEntryFromMap_destination, work_get___AppendEntryFromMap_used, work_get___AppendEntryFromMap_entrySize to __paer___AppendEntryFromMap_destination
+    get call __FindEmptyBucketForHash for __paer___AppendEntryFromMap_destination, work_get___AppendEntryFromMap_keyHash to work_get___AppendEntryFromMap_slot
+    get call __BucketOffset for work_get___AppendEntryFromMap_slot to work_get___AppendEntryFromMap_bucketOffset
+    work_get___AppendEntryFromMap_bucketWord = work_get___AppendEntryFromMap_used + __mapEntryPointerBias
+    get call __WriteWord for __paer___AppendEntryFromMap_destination, work_get___AppendEntryFromMap_bucketOffset, work_get___AppendEntryFromMap_bucketWord to __paer___AppendEntryFromMap_destination
+    work_get___AppendEntryFromMap_newUsed = work_get___AppendEntryFromMap_used + work_get___AppendEntryFromMap_entrySize
+    get call __WriteWord for __paer___AppendEntryFromMap_destination, __mapUsedOffset, work_get___AppendEntryFromMap_newUsed to __paer___AppendEntryFromMap_destination
+    get call __ReadWord for __paer___AppendEntryFromMap_destination, __mapCountOffset to work_get___AppendEntryFromMap_count
+    work_get___AppendEntryFromMap_count = work_get___AppendEntryFromMap_count + 1
+    get call __WriteWord for __paer___AppendEntryFromMap_destination, __mapCountOffset, work_get___AppendEntryFromMap_count to __paer___AppendEntryFromMap_destination
+    __paer___AppendEntryFromMap_length = sizeOF(__paer___AppendEntryFromMap_destination)
+    get call memory.__WithRange for __paer___AppendEntryFromMap_destination, __paer___AppendEntryFromMap_zero, __paer___AppendEntryFromMap_destination, __paer___AppendEntryFromMap_zero, __paer___AppendEntryFromMap_length to updatedDestination
+done
+
+get from __Rehash for map, newBucketCount to updatedMap
+    __paer___Rehash_zero = 0
+    __paer___Rehash_map __
+    __paer___Rehash_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer___Rehash_zero, map, __paer___Rehash_zero, __paer___Rehash_length to __paer___Rehash_map
+    oldMap = __paer___Rehash_map
+    get call __ReadWord for oldMap, __mapBucketCountOffset to oldBucketCount
+    get call __EntryStart for oldBucketCount to oldEntryStart
+    get call __ReadWord for oldMap, __mapUsedOffset to oldUsed
+    oldSize = sizeOF(oldMap)
+    get call __EntryStart for newBucketCount to newEntryStart
+    work_get___Rehash_newSize = oldSize + newEntryStart
+    rebuildScratch __
+    get call __InitializeSized for newBucketCount, work_get___Rehash_newSize to rebuildScratch
+    offset = oldEntryStart
+    do while offset < oldUsed
+        work_get___Rehash_activeOffset = offset + __mapEntryActiveOffset
+        get call __ReadWord for oldMap, work_get___Rehash_activeOffset to work_get___Rehash_active
+        get call __EntrySizeAt for oldMap, offset to work_get___Rehash_entrySize
+        if work_get___Rehash_active = 1
+            get call __AppendEntryFromMap for rebuildScratch, oldMap, offset to rebuildScratch
+        end if
+        offset = offset + work_get___Rehash_entrySize
+    loop
+    __paer___Rehash_map = rebuildScratch
+    __paer___Rehash_length = sizeOF(__paer___Rehash_map)
+    get call memory.__WithRange for __paer___Rehash_map, __paer___Rehash_zero, __paer___Rehash_map, __paer___Rehash_zero, __paer___Rehash_length to updatedMap
+done
+
+get from Initialize to map
+    __paer_Initialize_zero = 0
+    __paer_Initialize_map __
+    get call __InitializeBuckets for __mapInitialBuckets to __paer_Initialize_map
+    __paer_Initialize_length = sizeOF(__paer_Initialize_map)
+    get call memory.__WithRange for __paer_Initialize_map, __paer_Initialize_zero, __paer_Initialize_map, __paer_Initialize_zero, __paer_Initialize_length to map
+done
+
+get from Put for map, key, value to updatedMap
+    __paer_Put_zero = 0
+    __paer_Put_map __
+    __paer_Put_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer_Put_zero, map, __paer_Put_zero, __paer_Put_length to __paer_Put_map
+    get call __ReadWord for __paer_Put_map, __mapCountOffset to work_get_Put_count
+    get call __ReadWord for __paer_Put_map, __mapBucketCountOffset to work_get_Put_bucketCount
+    projected = work_get_Put_count + 1
+    loadLeft = projected * 4
+    loadRight = work_get_Put_bucketCount * 3
+    if loadLeft > loadRight
+        newBucketCount = work_get_Put_bucketCount * 2
+        get call __Rehash for __paer_Put_map, newBucketCount to __paer_Put_map
+    end if
+    get call __HashBytes for key to work_get_Put_keyHash
+    get call __FindSlot for __paer_Put_map, key, work_get_Put_keyHash to work_get_Put_slot, work_get_Put_entryOffset, work_get_Put_found
+    if work_get_Put_found = 1
+        work_get_Put_activeOffset = work_get_Put_entryOffset + __mapEntryActiveOffset
+        get call __WriteWord for __paer_Put_map, work_get_Put_activeOffset, __mapZero to __paer_Put_map
+        get call __AppendEntryAtSlot for __paer_Put_map, key, value, work_get_Put_keyHash, work_get_Put_slot, __mapZero to __paer_Put_map
+    else
+        get call __AppendEntryAtSlot for __paer_Put_map, key, value, work_get_Put_keyHash, work_get_Put_slot, __mapOne to __paer_Put_map
+    end if
+    get call __TouchMap for __paer_Put_map to __paer_Put_map
+    __paer_Put_length = sizeOF(__paer_Put_map)
+    get call memory.__WithRange for __paer_Put_map, __paer_Put_zero, __paer_Put_map, __paer_Put_zero, __paer_Put_length to updatedMap
+done
+
+get from Get for map, key, otherwise to destination, found
+    __paer_Get_zero = 0
+    __paer_Get_destination __
+    __paer_Get_found __
+    __paer_Get_length = sizeOF(otherwise)
+    get call memory.__WithRange for otherwise, __paer_Get_zero, otherwise, __paer_Get_zero, __paer_Get_length to __paer_Get_destination
+    get call __HashBytes for key to work_get_Get_keyHash
+    get call __FindSlot for map, key, work_get_Get_keyHash to work_get_Get_slot, work_get_Get_entryOffset, __paer_Get_found
+    if __paer_Get_found = 1
+        work_get_Get_keyLengthOffset = work_get_Get_entryOffset + __mapEntryKeyLengthOffset
+        work_get_Get_valueLengthOffset = work_get_Get_entryOffset + __mapEntryValueLengthOffset
+        get call __ReadWord for map, work_get_Get_keyLengthOffset to work_get_Get_keyLength
+        get call __ReadWord for map, work_get_Get_valueLengthOffset to work_get_Get_valueLength
+        work_get_Get_valueOffset = work_get_Get_entryOffset + __mapEntryHeaderSize
+        work_get_Get_valueOffset = work_get_Get_valueOffset + work_get_Get_keyLength
+        get call memory.__Zeroed for work_get_Get_valueLength to __paer_Get_destination
+        get call memory.__WithRange for map, work_get_Get_valueOffset, __paer_Get_destination, __mapZero, work_get_Get_valueLength to __paer_Get_destination
+    end if
+    __paer_Get_length = sizeOF(__paer_Get_destination)
+    get call memory.__WithRange for __paer_Get_destination, __paer_Get_zero, __paer_Get_destination, __paer_Get_zero, __paer_Get_length to destination
+    found = __paer_Get_found
+done
+
+get from Contains for map, key to found
+    get call __HashBytes for key to work_get_Contains_keyHash
+    get call __FindSlot for map, key, work_get_Contains_keyHash to work_get_Contains_slot, work_get_Contains_entryOffset, found
+done
+
+get from Remove for map, key to updatedMap, removed
+    __paer_Remove_zero = 0
+    __paer_Remove_map __
+    __paer_Remove_removed __
+    __paer_Remove_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer_Remove_zero, map, __paer_Remove_zero, __paer_Remove_length to __paer_Remove_map
+    get call __HashBytes for key to work_get_Remove_keyHash
+    get call __FindSlot for __paer_Remove_map, key, work_get_Remove_keyHash to work_get_Remove_slot, work_get_Remove_entryOffset, work_get_Remove_found
+    __paer_Remove_removed = 0
+    if work_get_Remove_found = 1
+        work_get_Remove_activeOffset = work_get_Remove_entryOffset + __mapEntryActiveOffset
+        get call __WriteWord for __paer_Remove_map, work_get_Remove_activeOffset, __mapZero to __paer_Remove_map
+        get call __BucketOffset for work_get_Remove_slot to work_get_Remove_bucketOffset
+        get call __WriteWord for __paer_Remove_map, work_get_Remove_bucketOffset, __mapBucketDeleted to __paer_Remove_map
+        get call __ReadWord for __paer_Remove_map, __mapCountOffset to work_get_Remove_count
+        work_get_Remove_count = work_get_Remove_count - 1
+        get call __WriteWord for __paer_Remove_map, __mapCountOffset, work_get_Remove_count to __paer_Remove_map
+        __paer_Remove_removed = 1
+        get call __ReadWord for __paer_Remove_map, __mapBucketCountOffset to work_get_Remove_bucketCount
+        get call __Rehash for __paer_Remove_map, work_get_Remove_bucketCount to __paer_Remove_map
+        get call __TouchMap for __paer_Remove_map to __paer_Remove_map
+    end if
+    __paer_Remove_length = sizeOF(__paer_Remove_map)
+    get call memory.__WithRange for __paer_Remove_map, __paer_Remove_zero, __paer_Remove_map, __paer_Remove_zero, __paer_Remove_length to updatedMap
+    removed = __paer_Remove_removed
+done
+
+get from Count for map to count
+    get call __ReadWord for map, __mapCountOffset to count
+done
+
+get from Clear for map to updatedMap
+    __paer_Clear_zero = 0
+    __paer_Clear_map __
+    __paer_Clear_length = sizeOF(map)
+    get call memory.__WithRange for map, __paer_Clear_zero, map, __paer_Clear_zero, __paer_Clear_length to __paer_Clear_map
+    get call __ReadWord for __paer_Clear_map, __mapBucketCountOffset to work_get_Clear_bucketCount
+    get call __EntryStart for work_get_Clear_bucketCount to work_get_Clear_entryStart
+    work_get_Clear_index = 0
+    do while work_get_Clear_index < work_get_Clear_bucketCount
+        get call __BucketOffset for work_get_Clear_index to work_get_Clear_bucketOffset
+        get call __WriteWord for __paer_Clear_map, work_get_Clear_bucketOffset, __mapBucketEmpty to __paer_Clear_map
+        work_get_Clear_index = work_get_Clear_index + 1
+    loop
+    get call __WriteWord for __paer_Clear_map, __mapCountOffset, __mapZero to __paer_Clear_map
+    get call __WriteWord for __paer_Clear_map, __mapUsedOffset, work_get_Clear_entryStart to __paer_Clear_map
+    get call __TouchMap for __paer_Clear_map to __paer_Clear_map
+    __paer_Clear_length = sizeOF(__paer_Clear_map)
+    get call memory.__WithRange for __paer_Clear_map, __paer_Clear_zero, __paer_Clear_map, __paer_Clear_zero, __paer_Clear_length to updatedMap
+done
+
+get from __SyntheticSameHashDistinctProof for left, right to result
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    result = 0
+    if leftSize = rightSize
+        work_get___SyntheticSameHashDistinctProof_index = 0
+        result = 0
+        do while work_get___SyntheticSameHashDistinctProof_index < leftSize
+            get call __ByteAt for left, work_get___SyntheticSameHashDistinctProof_index to leftByte
+            get call __ByteAt for right, work_get___SyntheticSameHashDistinctProof_index to rightByte
+            if leftByte ! rightByte
+                result = 1
+                exit loop
+            end if
+            work_get___SyntheticSameHashDistinctProof_index = work_get___SyntheticSameHashDistinctProof_index + 1
+        loop
+    else
+        result = 1
+    end if
+done

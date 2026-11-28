@@ -1,0 +1,23 @@
+{
+  "QEMUBundled": false,
+  "assembly": "Authenticated unchanged qualified inputs; two independent empty staging roots; deterministic sorted tar/gzip",
+  "compilerCommit": "69aa436bf402d43c02bad40bd5055a10bd096830",
+  "compilerTree": "c748437d318c7e6d1b4ce03abefde55c54f3be69",
+  "componentHashes": {
+    "importMaintenance": "8ac4d0a3d4469f671b4cf5ff65ccb0d9596a582fd299078b240c861ffe3111f7",
+    "vscodiumExtension": "4bc516b013e80c0dd6896df008e780682937a04e5dfdad8ae565e4500a1d4ba5",
+    "wblc": "122f9436a3467aa6ff815f3813a6eea357f5714ee750e244d7493d779cf474a6",
+    "wbldbg": "c8ed0b9688fe7796b4003956acff6abc6a5227a58056566914c82472859c863e",
+    "wblls": "07c1f4fdfe55c99d6478c85e6f8bfde1b5348dbeacc85171229549bc20cebe6e"
+  },
+  "componentReproductionAuthority": "WBL-PROJECT-INITIALIZER-01",
+  "developerToolsCommit": "7fd07d5e6b67c3db2cb9ecb4d76a0e8d769eeb2d",
+  "developerToolsTree": "b2472b166656e93f921547122f61a81576849cc9",
+  "finalAssemblyCommit": "c653145fd4dcb70bf4112c8f92c3029bd67cfc1c",
+  "finalAssemblyRecordSHA256": "412c93a153daad2c47cb6d074a76e37c41598682da9919adf6dc8ef2169ac917",
+  "noPublicDistribution": true,
+  "packagingSourceTree": "8119b09fa415ade58148ebc1421f49775f479b82",
+  "schema": "waferbyte-sdk-build-provenance-v1",
+  "signingStatus": "UNSIGNED; private staging; external owner signature pending",
+  "sourceDateEpoch": 1795667675
+}

@@ -1,0 +1,23 @@
+set to Start for
+    first = "Hello"
+    second = " World"
+    view combined = first _ second
+    if sizeOF(combined) ! 11
+        fail 31
+    end if
+    second = "!"
+    if sizeOF(combined) ! 6
+        fail 32
+    end if
+    snapshot = combined
+    if sizeOF(snapshot) ! 6
+        fail 33
+    end if
+    left = "A"
+    right = "B"
+    linked = left _ right
+    if sizeOF(linked) ! 2
+        fail 34
+    end if
+    success 0
+done

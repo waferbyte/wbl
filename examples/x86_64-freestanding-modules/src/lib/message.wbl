@@ -1,0 +1,5 @@
+import value.wbl 9eff97506a8c10be575d5ea0980d516a8222e5fdd2683f0da255feb933ed11b6 as internal as value
+
+get from Answer to result
+    get call value.Answer to result
+done

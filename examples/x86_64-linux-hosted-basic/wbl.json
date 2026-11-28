@@ -1,0 +1,24 @@
+{
+  "schema": "wbl-project-v1",
+  "name": "SDK example",
+  "version": "0.1.0",
+  "root": "src/main.wbl",
+  "module": "app",
+  "target": "x86_64-linux-hosted",
+  "entry": "app.Start",
+  "entryKind": "set",
+  "sources": [
+    "src"
+  ],
+  "libraryRoots": [],
+  "dependencies": [],
+  "layoutCatalogs": [],
+  "profile": "debug",
+  "output": "build/app",
+  "optimization": "0",
+  "debugMetadata": true,
+  "cache": {
+    "enabled": true,
+    "path": ".wbl-cache"
+  }
+}

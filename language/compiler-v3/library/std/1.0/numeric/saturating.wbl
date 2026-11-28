@@ -1,0 +1,350 @@
+get from AddSigned for left, right to result
+    raw = left + right
+    result = raw
+    if left >= 0
+        if right >= 0
+            if raw < 0
+                result = (0 - 1) shr 1
+            end if
+        end if
+    else
+        if right < 0
+            if raw >= 0
+                result = 1 shl 63
+            end if
+        end if
+    end if
+done
+
+get from SubtractSigned for left, right to result
+    raw = left - right
+    result = raw
+    if left >= 0
+        if right < 0
+            if raw < 0
+                result = (0 - 1) shr 1
+            end if
+        end if
+    else
+        if right >= 0
+            if raw >= 0
+                result = 1 shl 63
+            end if
+        end if
+    end if
+done
+
+get from MultiplySigned for left, right to result
+    raw = left * right
+    get call __SignedClampMul for left, right, raw to result
+done
+
+get from AddUnsigned for left, right to result
+    raw = left + right
+    result = raw
+    get call __UnsignedLess for raw, left to overflow
+    if overflow = 1
+        result = 0 - 1
+    end if
+done
+
+get from __UnsignedLess for left, right to result
+    result = 0
+    if left < 0
+        if right >= 0
+            result = 0
+        else
+            if left < right
+                result = 1
+            end if
+        end if
+    else
+        if right < 0
+            result = 1
+        else
+            if left < right
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from __UnsignedGreater for left, right to result
+    result = 0
+    if left < 0
+        if right >= 0
+            result = 1
+        else
+            if left > right
+                result = 1
+            end if
+        end if
+    else
+        if right < 0
+            result = 0
+        else
+            if left > right
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from __UnsignedGreaterThanOne for value to result
+    one = 1
+    get call __UnsignedGreater for value, one to result
+done
+
+get from __UnsignedLessThan for left, right to result
+    get call __UnsignedLess for left, right to result
+done
+
+get from __UnsignedNonZero for value to result
+    result = 0
+    if value ! 0
+        result = 1
+    end if
+done
+
+get from __UnsignedOverflowByDivision for raw, left, right to result
+    result = 0
+    if left ! 0
+        check = raw / left
+        if check ! right
+            result = 1
+        end if
+    end if
+done
+
+get from __UnsignedShouldClampProduct for left, right, raw to result
+    result = 0
+    get call __UnsignedGreaterThanOne for right to rightBig
+    if left < 0
+        if rightBig = 1
+            result = 1
+        end if
+    else
+        get call __UnsignedGreaterThanOne for left to leftBig
+        if right < 0
+            if leftBig = 1
+                result = 1
+            end if
+        else
+            get call __UnsignedOverflowByDivision for raw, left, right to divOverflow
+            if divOverflow = 1
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from __UnsignedClampAdd for left, right, raw to result
+    result = 0
+    get call __UnsignedLess for raw, left to result
+done
+
+get from __UnsignedClampSubtract for left, right to result
+    get call __UnsignedLessThan for left, right to result
+done
+
+get from __UnsignedMax for to result
+    result = 0 - 1
+done
+
+get from __SignedMax for to result
+    result = (0 - 1) shr 1
+done
+
+get from __SignedMin for to result
+    result = 1 shl 63
+done
+
+get from __SignedClampPositive for to result
+    get call __SignedMax for to result
+done
+
+get from __SignedClampNegative for to result
+    get call __SignedMin for to result
+done
+
+get from __SignXor for left, right to result
+    result = 0
+    if left < 0
+        result = 1
+    end if
+    if right < 0
+        if result = 1
+            result = 0
+        else
+            result = 1
+        end if
+    end if
+done
+
+get from __SignedMulOverflow for left, right, raw to result
+    result = 0
+    get call __SignedMax for to signedMax
+    get call __SignedMin for to signedMin
+    if left > 0
+        if right > 0
+            limit = signedMax / right
+            if left > limit
+                result = 1
+            end if
+        else
+            if right < 0
+                limit = signedMin / left
+                if right < limit
+                    result = 1
+                end if
+            end if
+        end if
+    else
+        if left < 0
+            if right > 0
+                limit = signedMin / right
+                if left < limit
+                    result = 1
+                end if
+            else
+                if right < 0
+                    limit = signedMax / left
+                    if right < limit
+                        result = 1
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+get from __SignedClampMul for left, right, raw to result
+    result = raw
+    get call __SignedMulOverflow for left, right, raw to overflow
+    if overflow = 1
+        get call __SignXor for left, right to negative
+        if negative = 1
+            get call __SignedClampNegative for to result
+        else
+            get call __SignedClampPositive for to result
+        end if
+    end if
+done
+
+get from __SignedClampAdd for left, right, raw to result
+    result = raw
+    if left >= 0
+        if right >= 0
+            if raw < 0
+                get call __SignedClampPositive for to result
+            end if
+        end if
+    else
+        if right < 0
+            if raw >= 0
+                get call __SignedClampNegative for to result
+            end if
+        end if
+    end if
+done
+
+get from __SignedClampSubtract for left, right, raw to result
+    result = raw
+    if left >= 0
+        if right < 0
+            if raw < 0
+                get call __SignedClampPositive for to result
+            end if
+        end if
+    else
+        if right >= 0
+            if raw >= 0
+                get call __SignedClampNegative for to result
+            end if
+        end if
+    end if
+done
+
+get from __UnsignedSaturatingAdd for left, right to result
+    raw = left + right
+    result = raw
+    get call __UnsignedClampAdd for left, right, raw to clamp
+    if clamp = 1
+        get call __UnsignedMax for to result
+    end if
+done
+
+get from __UnsignedSaturatingSubtract for left, right to result
+    get call __UnsignedClampSubtract for left, right to clamp
+    if clamp = 1
+        result = 0
+    else
+        result = left - right
+    end if
+done
+
+get from __UnsignedSaturatingMultiply for left, right to result
+    result = 0
+    multiplicand = left
+    multiplier = right
+    step = 0
+    do while step < 64
+        if multiplier = 0
+            exit loop
+        end if
+        half = multiplier shr 1
+        evenPart = half shl 1
+        if multiplier ! evenPart
+            raw = result + multiplicand
+            get call __UnsignedLess for raw, result to overflow
+            if overflow = 1
+                get call __UnsignedMax for to result
+                exit loop
+            else
+                result = raw
+            end if
+        end if
+        multiplier = half
+        if multiplier ! 0
+            raw = multiplicand + multiplicand
+            get call __UnsignedLess for raw, multiplicand to overflow
+            if overflow = 1
+                get call __UnsignedMax for to result
+                exit loop
+            else
+                multiplicand = raw
+            end if
+        end if
+        step = step + 1
+    loop
+done
+
+get from __SignedSaturatingAdd for left, right to result
+    raw = left + right
+    get call __SignedClampAdd for left, right, raw to result
+done
+
+get from __SignedSaturatingSubtract for left, right to result
+    raw = left - right
+    get call __SignedClampSubtract for left, right, raw to result
+done
+
+get from __SignedSaturatingMultiply for left, right to result
+    raw = left * right
+    get call __SignedClampMul for left, right, raw to result
+done
+
+get from __LegacyUnsignedLess for left, right to result
+    result = 0
+    if left < right
+        result = 0 - 1
+    end if
+done
+
+get from SubtractUnsigned for left, right to result
+    get call __UnsignedSaturatingSubtract for left, right to result
+done
+
+get from MultiplyUnsigned for left, right to result
+    get call __UnsignedSaturatingMultiply for left, right to result
+done

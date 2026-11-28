@@ -1,0 +1,26 @@
+get from ConsoleWrite for buffer to status
+done
+
+get from FileOpen for path, flags, mode to handle, status
+done
+
+get from FileClose for handle to status
+done
+
+get from FileRead for handle, buffer, byteCount to bytesRead, status
+done
+
+get from FileWrite for handle, buffer, byteCount to bytesWritten, status
+done
+
+get from FileSeek for handle, offset, whence to newOffset, status
+done
+
+get from ClockTime for to seconds, nanoseconds, status
+done
+
+get from ArgumentCount for to count
+done
+
+set to CompleteProcess for status
+done

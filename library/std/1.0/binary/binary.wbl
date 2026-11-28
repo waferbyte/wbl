@@ -1,0 +1,157 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+set to __WriteByte for buffer, offset, byte
+    set call memory.__WriteByte for buffer, offset, byte
+done
+
+set to Copy for source, destination
+    length = sizeOF(source)
+    if length = 0
+        set call memory.__ResizeZero for destination, length
+    else
+        sourceAddress = addressAT(source)
+        destinationAddress = addressAT(destination)
+        if sourceAddress = destinationAddress
+            destination = source
+        else
+            set call memory.__ResizeZero for destination, length
+            . A logical value can span nonadjacent payload blocks. Raw addresses
+            . describe only the first payload; copy through checked descriptors.
+            zero = 0
+            set call memory.__CopyRange for source, zero, destination, zero, length
+        end if
+    end if
+done
+
+set to Fill for destination, byteValue
+    length = sizeOF(destination)
+    if length = 0
+        set call memory.__ResizeZero for destination, length
+    else
+        padded = length + 8
+        scratch __
+        set call memory.__ResizeZero for scratch, padded
+        . Seed one byte, then double a validated nonoverlapping prefix.
+        . Each copied byte is written once; no per-byte fragment rediscovery.
+        zero = 0
+        set call __WriteByte for scratch, zero, byteValue
+        filled = 1
+        do while filled < length
+            remaining = length - filled
+            count = filled
+            if remaining < count
+                count = remaining
+            end if
+            set call memory.__CopyRange for scratch, zero, scratch, filled, count
+            filled = filled + count
+        loop
+        destination = IN(scratch, 1, length, b)
+    end if
+done
+
+get from Compare for left, right to result
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    index = 0
+    limit = leftSize
+    if rightSize < limit
+        limit = rightSize
+    end if
+    result = 0
+    do while index < limit
+        get call __ByteAt for left, index to leftByte
+        get call __ByteAt for right, index to rightByte
+        if leftByte < rightByte
+            result = -1
+            exit loop
+        else
+            if leftByte > rightByte
+                result = 1
+                exit loop
+            end if
+        end if
+        index = index + 1
+    loop
+    if result = 0
+        if leftSize < rightSize
+            result = -1
+        else
+            if leftSize > rightSize
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from Equal for left, right to result
+    get call Compare for left, right to comparison
+    if comparison = 0
+        result = 1
+    else
+        result = 0
+    end if
+done
+
+get from Search for source, pattern to index
+    sourceSize = sizeOF(source)
+    patternSize = sizeOF(pattern)
+    index = 0
+    if patternSize = 0
+        index = 1
+    else
+        if patternSize > sourceSize
+            index = 0
+        else
+            last = sourceSize - patternSize
+            outer = 0
+            found = 0
+            do while outer <= last
+                inner = 0
+                match = 1
+                do while inner < patternSize
+                    sourceOffset = outer + inner
+                    get call __ByteAt for source, sourceOffset to sourceByte
+                    get call __ByteAt for pattern, inner to patternByte
+                    if sourceByte ! patternByte
+                        match = 0
+                        exit loop
+                    end if
+                    inner = inner + 1
+                loop
+                if match = 1
+                    index = outer + 1
+                    found = 1
+                    exit loop
+                end if
+                outer = outer + 1
+            loop
+            if found = 0
+                index = 0
+            end if
+        end if
+    end if
+done
+
+set to Reverse for source, destination
+    length = sizeOF(source)
+    if length = 0
+        set call memory.__ResizeZero for destination, length
+    else
+        padded = length + 8
+        scratch __
+        set call memory.__ResizeZero for scratch, padded
+        index = 0
+        do while index < length
+            readOffset = length - index
+            readOffset = readOffset - 1
+            get call __ByteAt for source, readOffset to byte
+            set call __WriteByte for scratch, index, byte
+            index = index + 1
+        loop
+        destination = IN(scratch, 1, length, b)
+    end if
+done

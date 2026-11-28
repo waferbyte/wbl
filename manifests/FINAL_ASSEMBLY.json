@@ -1,0 +1,77 @@
+{
+  "assemblyCommit": "c653145fd4dcb70bf4112c8f92c3029bd67cfc1c",
+  "baseArchiveSHA256": "2561ce7e31d695d339300845238c63c7adef54dcbb7abe04df6c70037dc40ca0",
+  "baseManifestSHA256": "aa8a69ea922f0d0eb21112825426bb79cc025b9e49faf0d8b17f4d050f56fe38",
+  "basePackagingCommit": "1b7f1b14a71f2608147fa15df57c2712fe01c34a",
+  "network": false,
+  "overlay": [
+    {
+      "bytes": 1527,
+      "path": "LICENSING.md",
+      "sha256": "17e2002f344f90c55a7e400b777b48d93899dd933f59841a43bdd8896c8b770f"
+    },
+    {
+      "bytes": 316,
+      "path": "PRIVATE_STAGING_STATUS.json",
+      "sha256": "b3491cec0620589b4588ea9793dc6d0f03f43d988b38f5ddc085fb6475e19eaf"
+    },
+    {
+      "bytes": 1795,
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "097c7946116a3d1943ce7023db6e458064c17ff2896e9f51bb6e21f9d182c3d4"
+    },
+    {
+      "bytes": 1774,
+      "path": "docs/FINAL_VERIFICATION.md",
+      "sha256": "ea70ed59bc63742b5c309faef54a5722bb8505344e6985b3cf405f83d3704a3c"
+    },
+    {
+      "bytes": 2444,
+      "path": "docs/INDEX.md",
+      "sha256": "4c22b090f6eecb5ad3b26b0b38610f9e8658f97054631863bbe8d0b15e365064"
+    },
+    {
+      "bytes": 2575,
+      "path": "docs/INSTALLATION.md",
+      "sha256": "498dcd64eebc23cc2c5d5d415e231bcd68c9e7a12bee1f11f9ae8946e57468c4"
+    },
+    {
+      "bytes": 2375,
+      "path": "docs/LICENSING_AND_SUPPORT.md",
+      "sha256": "3eefda400c6f5435fbcedbb9aff47d694f63846abfd2cbb99d054ad1cbe74a5f"
+    },
+    {
+      "bytes": 1676,
+      "path": "docs/LIMITATIONS.md",
+      "sha256": "3114f0dd2788eb4add73fbac12a5928ee258465185d46d1ed67b866e3ac2495d"
+    },
+    {
+      "bytes": 3388,
+      "path": "docs/SOURCE_BUILDS.md",
+      "sha256": "bd109c06efbf830ba2c1eaac9b2ffe9c7976c6faa68a0de46154d2e1dde3b880"
+    },
+    {
+      "bytes": 886,
+      "path": "notices/CORPORATE_AND_ATTRIBUTION_CONTEXT.md",
+      "sha256": "dacbd7adfe3c0e5f1c397365c9307a104a71e87fd30187ddd9c997a82a66a519"
+    },
+    {
+      "bytes": 1680,
+      "path": "notices/CORRESPONDING_SOURCE_AND_APPLICATIONS.md",
+      "sha256": "b8d9282640e15619d519edca17c0114cb96030544bc17bb25cf7279aa1954132"
+    },
+    {
+      "bytes": 1527,
+      "path": "notices/LANGUAGE_LICENSING_CURRENT.md",
+      "sha256": "17e2002f344f90c55a7e400b777b48d93899dd933f59841a43bdd8896c8b770f"
+    }
+  ],
+  "privateSigning": false,
+  "productionComponentsChanged": false,
+  "publicLibraryFilesChanged": false,
+  "publicRelease": false,
+  "qualifiedArchiveMechanismSHA256": "6fcb3f8dcb5a7f20ea672a1826fc4c869cc7834739ac2601f756438c7d03e982",
+  "recipeSHA256": "cc66222f8b47dee0da85e4ff097b2b7a3d6ef49a003d78ed2291359b0460f0a9",
+  "schema": "waferbyte-final-assembly-v1",
+  "sourceDateEpoch": 1795737600
+}

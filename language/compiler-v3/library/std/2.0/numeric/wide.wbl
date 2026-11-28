@@ -1,0 +1,679 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+__wideZero = 0
+__wideOne = 1
+__wideTwo = 2
+__wideTen = 10
+__wideTmpA __
+__wideTmpB __
+__wideTmpC __
+__wideTmpD __
+__wideTmpE __
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    work_get___ByteAtZero_valueSize = sizeOF(value)
+    if offset < work_get___ByteAtZero_valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+get from __WriteByte for value, offset, byte to updatedValue
+    get call memory.__WithByte for value, offset, byte to updatedValue
+done
+
+get from ValidateUnsignedWide for value to status
+    work_get_ValidateUnsignedWide_valueSize = sizeOF(value)
+    status = 1
+    if work_get_ValidateUnsignedWide_valueSize < 1
+        status = 0
+    else
+        if work_get_ValidateUnsignedWide_valueSize > 1
+            last = work_get_ValidateUnsignedWide_valueSize - 1
+            get call __ByteAtZero for value, last to work_get_ValidateUnsignedWide_high
+            if work_get_ValidateUnsignedWide_high = 0
+                status = 0
+            end if
+        end if
+    end if
+done
+
+get from __EffectiveUnsignedLength for value to length
+    length = sizeOF(value)
+    if length < 1
+        length = 1
+    end if
+    do while length > 1
+        work_get___EffectiveUnsignedLength_highIndex = length - 1
+        get call __ByteAtZero for value, work_get___EffectiveUnsignedLength_highIndex to work_get___EffectiveUnsignedLength_high
+        if work_get___EffectiveUnsignedLength_high ! 0
+            exit loop
+        end if
+        length = length - 1
+    loop
+done
+
+get from NormalizeUnsignedWide for value to destination
+    __paer_NormalizeUnsignedWide_zero = 0
+    __paer_NormalizeUnsignedWide_destination __
+    get call __EffectiveUnsignedLength for value to work_get_NormalizeUnsignedWide_length
+    get call memory.__Zeroed for work_get_NormalizeUnsignedWide_length to __paer_NormalizeUnsignedWide_destination
+    work_get_NormalizeUnsignedWide_index = 0
+    do while work_get_NormalizeUnsignedWide_index < work_get_NormalizeUnsignedWide_length
+        get call __ByteAtZero for value, work_get_NormalizeUnsignedWide_index to work_get_NormalizeUnsignedWide_byte
+        get call __WriteByte for __paer_NormalizeUnsignedWide_destination, work_get_NormalizeUnsignedWide_index, work_get_NormalizeUnsignedWide_byte to __paer_NormalizeUnsignedWide_destination
+        work_get_NormalizeUnsignedWide_index = work_get_NormalizeUnsignedWide_index + 1
+    loop
+    __paer_NormalizeUnsignedWide_length = sizeOF(__paer_NormalizeUnsignedWide_destination)
+    get call memory.__WithRange for __paer_NormalizeUnsignedWide_destination, __paer_NormalizeUnsignedWide_zero, __paer_NormalizeUnsignedWide_destination, __paer_NormalizeUnsignedWide_zero, __paer_NormalizeUnsignedWide_length to destination
+done
+
+get from __IsUnsignedZero for value to isZero
+    get call __EffectiveUnsignedLength for value to work_get___IsUnsignedZero_length
+    get call __ByteAtZero for value, __wideZero to work_get___IsUnsignedZero_byte
+    if work_get___IsUnsignedZero_length = 1
+        if work_get___IsUnsignedZero_byte = 0
+            isZero = 1
+        else
+            isZero = 0
+        end if
+    else
+        isZero = 0
+    end if
+done
+
+get from CompareUnsigned for left, right to result
+    get call __EffectiveUnsignedLength for left to work_get_CompareUnsigned_leftLength
+    get call __EffectiveUnsignedLength for right to work_get_CompareUnsigned_rightLength
+    if work_get_CompareUnsigned_leftLength > work_get_CompareUnsigned_rightLength
+        result = 1
+    else
+        if work_get_CompareUnsigned_leftLength < work_get_CompareUnsigned_rightLength
+            result = -1
+        else
+            result = 0
+            work_get_CompareUnsigned_remaining = work_get_CompareUnsigned_leftLength
+            do while work_get_CompareUnsigned_remaining > 0
+                work_get_CompareUnsigned_remaining = work_get_CompareUnsigned_remaining - 1
+                get call __ByteAtZero for left, work_get_CompareUnsigned_remaining to work_get_CompareUnsigned_leftByte
+                get call __ByteAtZero for right, work_get_CompareUnsigned_remaining to work_get_CompareUnsigned_rightByte
+                if work_get_CompareUnsigned_leftByte > work_get_CompareUnsigned_rightByte
+                    result = 1
+                    exit loop
+                else
+                    if work_get_CompareUnsigned_leftByte < work_get_CompareUnsigned_rightByte
+                        result = -1
+                        exit loop
+                    end if
+                end if
+            loop
+        end if
+    end if
+done
+
+get from AddUnsigned for left, right to destination
+    __paer_AddUnsigned_zero = 0
+    __paer_AddUnsigned_destination __
+    get call __EffectiveUnsignedLength for left to work_get_AddUnsigned_leftLength
+    get call __EffectiveUnsignedLength for right to work_get_AddUnsigned_rightLength
+    limit = work_get_AddUnsigned_leftLength
+    if work_get_AddUnsigned_rightLength > limit
+        limit = work_get_AddUnsigned_rightLength
+    end if
+    work_get_AddUnsigned_resultLength = limit + 1
+    get call memory.__Zeroed for work_get_AddUnsigned_resultLength to __wideTmpA
+    work_get_AddUnsigned_carry = 0
+    work_get_AddUnsigned_index = 0
+    do while work_get_AddUnsigned_index < limit
+        get call __ByteAtZero for left, work_get_AddUnsigned_index to work_get_AddUnsigned_leftByte
+        get call __ByteAtZero for right, work_get_AddUnsigned_index to work_get_AddUnsigned_rightByte
+        work_get_AddUnsigned_total = work_get_AddUnsigned_leftByte + work_get_AddUnsigned_rightByte
+        work_get_AddUnsigned_total = work_get_AddUnsigned_total + work_get_AddUnsigned_carry
+        work_get_AddUnsigned_carry = work_get_AddUnsigned_total / 256
+        work_get_AddUnsigned_byte = work_get_AddUnsigned_total % 256
+        get call __WriteByte for __wideTmpA, work_get_AddUnsigned_index, work_get_AddUnsigned_byte to __wideTmpA
+        work_get_AddUnsigned_index = work_get_AddUnsigned_index + 1
+    loop
+    get call __WriteByte for __wideTmpA, limit, work_get_AddUnsigned_carry to __wideTmpA
+    get call NormalizeUnsignedWide for __wideTmpA to __paer_AddUnsigned_destination
+    __paer_AddUnsigned_length = sizeOF(__paer_AddUnsigned_destination)
+    get call memory.__WithRange for __paer_AddUnsigned_destination, __paer_AddUnsigned_zero, __paer_AddUnsigned_destination, __paer_AddUnsigned_zero, __paer_AddUnsigned_length to destination
+done
+
+get from SubtractUnsigned for left, right to destination
+    __paer_SubtractUnsigned_zero = 0
+    __paer_SubtractUnsigned_destination __
+    get call CompareUnsigned for left, right to work_get_SubtractUnsigned_comparison
+    if work_get_SubtractUnsigned_comparison < 0
+        fail 1
+    else
+        get call __EffectiveUnsignedLength for left to work_get_SubtractUnsigned_leftLength
+        get call memory.__Zeroed for work_get_SubtractUnsigned_leftLength to __wideTmpA
+        borrow = 0
+        work_get_SubtractUnsigned_index = 0
+        do while work_get_SubtractUnsigned_index < work_get_SubtractUnsigned_leftLength
+            get call __ByteAtZero for left, work_get_SubtractUnsigned_index to work_get_SubtractUnsigned_leftByte
+            get call __ByteAtZero for right, work_get_SubtractUnsigned_index to work_get_SubtractUnsigned_rightByte
+            value = work_get_SubtractUnsigned_leftByte - borrow
+            if value < work_get_SubtractUnsigned_rightByte
+                value = value + 256
+                borrow = 1
+            else
+                borrow = 0
+            end if
+            work_get_SubtractUnsigned_byte = value - work_get_SubtractUnsigned_rightByte
+            get call __WriteByte for __wideTmpA, work_get_SubtractUnsigned_index, work_get_SubtractUnsigned_byte to __wideTmpA
+            work_get_SubtractUnsigned_index = work_get_SubtractUnsigned_index + 1
+        loop
+        get call NormalizeUnsignedWide for __wideTmpA to __paer_SubtractUnsigned_destination
+    end if
+    __paer_SubtractUnsigned_length = sizeOF(__paer_SubtractUnsigned_destination)
+    get call memory.__WithRange for __paer_SubtractUnsigned_destination, __paer_SubtractUnsigned_zero, __paer_SubtractUnsigned_destination, __paer_SubtractUnsigned_zero, __paer_SubtractUnsigned_length to destination
+done
+
+get from MultiplyUnsigned for left, right to destination
+    __paer_MultiplyUnsigned_zero = 0
+    __paer_MultiplyUnsigned_destination __
+    get call __IsUnsignedZero for left to work_get_MultiplyUnsigned_leftZero
+    get call __IsUnsignedZero for right to work_get_MultiplyUnsigned_rightZero
+    if work_get_MultiplyUnsigned_leftZero = 1
+        get call memory.__Zeroed for __wideOne to __paer_MultiplyUnsigned_destination
+    else
+        if work_get_MultiplyUnsigned_rightZero = 1
+            get call memory.__Zeroed for __wideOne to __paer_MultiplyUnsigned_destination
+        else
+            get call __EffectiveUnsignedLength for left to work_get_MultiplyUnsigned_leftLength
+            get call __EffectiveUnsignedLength for right to work_get_MultiplyUnsigned_rightLength
+            work_get_MultiplyUnsigned_resultLength = work_get_MultiplyUnsigned_leftLength + work_get_MultiplyUnsigned_rightLength
+            work_get_MultiplyUnsigned_resultLength = work_get_MultiplyUnsigned_resultLength + 1
+            get call memory.__Zeroed for work_get_MultiplyUnsigned_resultLength to __wideTmpA
+            leftIndex = 0
+            do while leftIndex < work_get_MultiplyUnsigned_leftLength
+                get call __ByteAtZero for left, leftIndex to work_get_MultiplyUnsigned_leftByte
+                work_get_MultiplyUnsigned_carry = 0
+                rightIndex = 0
+                do while rightIndex < work_get_MultiplyUnsigned_rightLength
+                    work_get_MultiplyUnsigned_outIndex = leftIndex + rightIndex
+                    get call __ByteAtZero for right, rightIndex to work_get_MultiplyUnsigned_rightByte
+                    get call __ByteAtZero for __wideTmpA, work_get_MultiplyUnsigned_outIndex to work_get_MultiplyUnsigned_existing
+                    work_get_MultiplyUnsigned_total = work_get_MultiplyUnsigned_leftByte * work_get_MultiplyUnsigned_rightByte
+                    work_get_MultiplyUnsigned_total = work_get_MultiplyUnsigned_total + work_get_MultiplyUnsigned_existing
+                    work_get_MultiplyUnsigned_total = work_get_MultiplyUnsigned_total + work_get_MultiplyUnsigned_carry
+                    work_get_MultiplyUnsigned_byte = work_get_MultiplyUnsigned_total % 256
+                    work_get_MultiplyUnsigned_carry = work_get_MultiplyUnsigned_total / 256
+                    get call __WriteByte for __wideTmpA, work_get_MultiplyUnsigned_outIndex, work_get_MultiplyUnsigned_byte to __wideTmpA
+                    rightIndex = rightIndex + 1
+                loop
+                work_get_MultiplyUnsigned_outIndex = leftIndex + work_get_MultiplyUnsigned_rightLength
+                do while work_get_MultiplyUnsigned_carry > 0
+                    get call __ByteAtZero for __wideTmpA, work_get_MultiplyUnsigned_outIndex to work_get_MultiplyUnsigned_existing
+                    work_get_MultiplyUnsigned_total = work_get_MultiplyUnsigned_existing + work_get_MultiplyUnsigned_carry
+                    work_get_MultiplyUnsigned_byte = work_get_MultiplyUnsigned_total % 256
+                    work_get_MultiplyUnsigned_carry = work_get_MultiplyUnsigned_total / 256
+                    get call __WriteByte for __wideTmpA, work_get_MultiplyUnsigned_outIndex, work_get_MultiplyUnsigned_byte to __wideTmpA
+                    work_get_MultiplyUnsigned_outIndex = work_get_MultiplyUnsigned_outIndex + 1
+                loop
+                leftIndex = leftIndex + 1
+            loop
+            get call NormalizeUnsignedWide for __wideTmpA to __paer_MultiplyUnsigned_destination
+        end if
+    end if
+    __paer_MultiplyUnsigned_length = sizeOF(__paer_MultiplyUnsigned_destination)
+    get call memory.__WithRange for __paer_MultiplyUnsigned_destination, __paer_MultiplyUnsigned_zero, __paer_MultiplyUnsigned_destination, __paer_MultiplyUnsigned_zero, __paer_MultiplyUnsigned_length to destination
+done
+
+get from __BitLengthUnsigned for value to bits
+    get call __EffectiveUnsignedLength for value to work_get___BitLengthUnsigned_length
+    work_get___BitLengthUnsigned_highIndex = work_get___BitLengthUnsigned_length - 1
+    get call __ByteAtZero for value, work_get___BitLengthUnsigned_highIndex to work_get___BitLengthUnsigned_high
+    bits = work_get___BitLengthUnsigned_highIndex * 8
+    do while work_get___BitLengthUnsigned_high > 0
+        work_get___BitLengthUnsigned_high = work_get___BitLengthUnsigned_high / 2
+        bits = bits + 1
+    loop
+    if bits = 0
+        bits = 1
+    end if
+done
+
+get from __GetBitUnsigned for value, bitIndex to bit
+    work_get___GetBitUnsigned_byteIndex = bitIndex / 8
+    work_get___GetBitUnsigned_bitOffset = bitIndex % 8
+    get call __ByteAtZero for value, work_get___GetBitUnsigned_byteIndex to work_get___GetBitUnsigned_byte
+    work_get___GetBitUnsigned_mask = 1
+    work_get___GetBitUnsigned_step = 0
+    do while work_get___GetBitUnsigned_step < work_get___GetBitUnsigned_bitOffset
+        work_get___GetBitUnsigned_mask = work_get___GetBitUnsigned_mask * 2
+        work_get___GetBitUnsigned_step = work_get___GetBitUnsigned_step + 1
+    loop
+    bit = (work_get___GetBitUnsigned_byte / work_get___GetBitUnsigned_mask) % 2
+done
+
+get from __SetBitUnsigned for value, bitIndex, bit to updatedValue
+    __paer___SetBitUnsigned_zero = 0
+    __paer___SetBitUnsigned_value __
+    __paer___SetBitUnsigned_length = sizeOF(value)
+    get call memory.__WithRange for value, __paer___SetBitUnsigned_zero, value, __paer___SetBitUnsigned_zero, __paer___SetBitUnsigned_length to __paer___SetBitUnsigned_value
+    work_get___SetBitUnsigned_byteIndex = bitIndex / 8
+    work_get___SetBitUnsigned_bitOffset = bitIndex % 8
+    get call __ByteAtZero for __paer___SetBitUnsigned_value, work_get___SetBitUnsigned_byteIndex to work_get___SetBitUnsigned_byte
+    work_get___SetBitUnsigned_mask = 1
+    work_get___SetBitUnsigned_step = 0
+    do while work_get___SetBitUnsigned_step < work_get___SetBitUnsigned_bitOffset
+        work_get___SetBitUnsigned_mask = work_get___SetBitUnsigned_mask * 2
+        work_get___SetBitUnsigned_step = work_get___SetBitUnsigned_step + 1
+    loop
+    work_get___SetBitUnsigned_existing = (work_get___SetBitUnsigned_byte / work_get___SetBitUnsigned_mask) % 2
+    if bit = 0
+        if work_get___SetBitUnsigned_existing ! 0
+            work_get___SetBitUnsigned_byte = work_get___SetBitUnsigned_byte - work_get___SetBitUnsigned_mask
+        end if
+    else
+        if work_get___SetBitUnsigned_existing = 0
+            work_get___SetBitUnsigned_byte = work_get___SetBitUnsigned_byte + work_get___SetBitUnsigned_mask
+        end if
+    end if
+    get call __WriteByte for __paer___SetBitUnsigned_value, work_get___SetBitUnsigned_byteIndex, work_get___SetBitUnsigned_byte to __paer___SetBitUnsigned_value
+    __paer___SetBitUnsigned_length = sizeOF(__paer___SetBitUnsigned_value)
+    get call memory.__WithRange for __paer___SetBitUnsigned_value, __paer___SetBitUnsigned_zero, __paer___SetBitUnsigned_value, __paer___SetBitUnsigned_zero, __paer___SetBitUnsigned_length to updatedValue
+done
+
+get from ShiftLeftUnsigned for value, count to destination
+    __paer_ShiftLeftUnsigned_zero = 0
+    __paer_ShiftLeftUnsigned_destination __
+    get call __IsUnsignedZero for value to work_get_ShiftLeftUnsigned_isZero
+    if work_get_ShiftLeftUnsigned_isZero = 1
+        get call memory.__Zeroed for __wideOne to __paer_ShiftLeftUnsigned_destination
+    else
+        get call __EffectiveUnsignedLength for value to work_get_ShiftLeftUnsigned_length
+        work_get_ShiftLeftUnsigned_byteShift = count / 8
+        work_get_ShiftLeftUnsigned_bitShift = count % 8
+        factor = 1
+        work_get_ShiftLeftUnsigned_step = 0
+        do while work_get_ShiftLeftUnsigned_step < work_get_ShiftLeftUnsigned_bitShift
+            factor = factor * 2
+            work_get_ShiftLeftUnsigned_step = work_get_ShiftLeftUnsigned_step + 1
+        loop
+        work_get_ShiftLeftUnsigned_resultLength = work_get_ShiftLeftUnsigned_length + work_get_ShiftLeftUnsigned_byteShift
+        work_get_ShiftLeftUnsigned_resultLength = work_get_ShiftLeftUnsigned_resultLength + 1
+        get call memory.__Zeroed for work_get_ShiftLeftUnsigned_resultLength to __wideTmpA
+        work_get_ShiftLeftUnsigned_carry = 0
+        work_get_ShiftLeftUnsigned_index = 0
+        do while work_get_ShiftLeftUnsigned_index < work_get_ShiftLeftUnsigned_length
+            get call __ByteAtZero for value, work_get_ShiftLeftUnsigned_index to work_get_ShiftLeftUnsigned_byte
+            work_get_ShiftLeftUnsigned_total = work_get_ShiftLeftUnsigned_byte * factor
+            work_get_ShiftLeftUnsigned_total = work_get_ShiftLeftUnsigned_total + work_get_ShiftLeftUnsigned_carry
+            work_get_ShiftLeftUnsigned_outByte = work_get_ShiftLeftUnsigned_total % 256
+            work_get_ShiftLeftUnsigned_carry = work_get_ShiftLeftUnsigned_total / 256
+            work_get_ShiftLeftUnsigned_outIndex = work_get_ShiftLeftUnsigned_index + work_get_ShiftLeftUnsigned_byteShift
+            get call __WriteByte for __wideTmpA, work_get_ShiftLeftUnsigned_outIndex, work_get_ShiftLeftUnsigned_outByte to __wideTmpA
+            work_get_ShiftLeftUnsigned_index = work_get_ShiftLeftUnsigned_index + 1
+        loop
+        work_get_ShiftLeftUnsigned_outIndex = work_get_ShiftLeftUnsigned_length + work_get_ShiftLeftUnsigned_byteShift
+        get call __WriteByte for __wideTmpA, work_get_ShiftLeftUnsigned_outIndex, work_get_ShiftLeftUnsigned_carry to __wideTmpA
+        get call NormalizeUnsignedWide for __wideTmpA to __paer_ShiftLeftUnsigned_destination
+    end if
+    __paer_ShiftLeftUnsigned_length = sizeOF(__paer_ShiftLeftUnsigned_destination)
+    get call memory.__WithRange for __paer_ShiftLeftUnsigned_destination, __paer_ShiftLeftUnsigned_zero, __paer_ShiftLeftUnsigned_destination, __paer_ShiftLeftUnsigned_zero, __paer_ShiftLeftUnsigned_length to destination
+done
+
+get from ShiftRightUnsigned for value, count to destination
+    __paer_ShiftRightUnsigned_zero = 0
+    __paer_ShiftRightUnsigned_destination __
+    get call __EffectiveUnsignedLength for value to work_get_ShiftRightUnsigned_length
+    work_get_ShiftRightUnsigned_byteShift = count / 8
+    if work_get_ShiftRightUnsigned_byteShift >= work_get_ShiftRightUnsigned_length
+        get call memory.__Zeroed for __wideOne to __paer_ShiftRightUnsigned_destination
+    else
+        work_get_ShiftRightUnsigned_bitShift = count % 8
+        divisor = 1
+        work_get_ShiftRightUnsigned_step = 0
+        do while work_get_ShiftRightUnsigned_step < work_get_ShiftRightUnsigned_bitShift
+            divisor = divisor * 2
+            work_get_ShiftRightUnsigned_step = work_get_ShiftRightUnsigned_step + 1
+        loop
+        highFactor = 256 / divisor
+        work_get_ShiftRightUnsigned_resultLength = work_get_ShiftRightUnsigned_length - work_get_ShiftRightUnsigned_byteShift
+        get call memory.__Zeroed for work_get_ShiftRightUnsigned_resultLength to __wideTmpA
+        work_get_ShiftRightUnsigned_carry = 0
+        work_get_ShiftRightUnsigned_remaining = work_get_ShiftRightUnsigned_resultLength
+        do while work_get_ShiftRightUnsigned_remaining > 0
+            work_get_ShiftRightUnsigned_remaining = work_get_ShiftRightUnsigned_remaining - 1
+            work_get_ShiftRightUnsigned_sourceIndex = work_get_ShiftRightUnsigned_remaining + work_get_ShiftRightUnsigned_byteShift
+            get call __ByteAtZero for value, work_get_ShiftRightUnsigned_sourceIndex to work_get_ShiftRightUnsigned_byte
+            work_get_ShiftRightUnsigned_outByte = work_get_ShiftRightUnsigned_byte / divisor
+            work_get_ShiftRightUnsigned_outByte = work_get_ShiftRightUnsigned_outByte + work_get_ShiftRightUnsigned_carry
+            low = work_get_ShiftRightUnsigned_byte % divisor
+            work_get_ShiftRightUnsigned_carry = low * highFactor
+            get call __WriteByte for __wideTmpA, work_get_ShiftRightUnsigned_remaining, work_get_ShiftRightUnsigned_outByte to __wideTmpA
+        loop
+        get call NormalizeUnsignedWide for __wideTmpA to __paer_ShiftRightUnsigned_destination
+    end if
+    __paer_ShiftRightUnsigned_length = sizeOF(__paer_ShiftRightUnsigned_destination)
+    get call memory.__WithRange for __paer_ShiftRightUnsigned_destination, __paer_ShiftRightUnsigned_zero, __paer_ShiftRightUnsigned_destination, __paer_ShiftRightUnsigned_zero, __paer_ShiftRightUnsigned_length to destination
+done
+
+get from __DivideUnsignedBoth for left, right to quotient, remainder
+    __paer___DivideUnsignedBoth_zero = 0
+    __paer___DivideUnsignedBoth_quotient __
+    __paer___DivideUnsignedBoth_remainder __
+    get call __IsUnsignedZero for right to divisorZero
+    if divisorZero = 1
+        fail 1
+    else
+        get call CompareUnsigned for left, right to work_get___DivideUnsignedBoth_comparison
+        if work_get___DivideUnsignedBoth_comparison < 0
+            get call NormalizeUnsignedWide for left to __paer___DivideUnsignedBoth_remainder
+            get call memory.__Zeroed for __wideOne to __paer___DivideUnsignedBoth_quotient
+        else
+            get call __BitLengthUnsigned for left to bitCount
+            get call __EffectiveUnsignedLength for left to work_get___DivideUnsignedBoth_leftLength
+            get call memory.__Zeroed for work_get___DivideUnsignedBoth_leftLength to __paer___DivideUnsignedBoth_quotient
+            get call memory.__Zeroed for __wideOne to __paer___DivideUnsignedBoth_remainder
+            remainingBits = bitCount
+            do while remainingBits > 0
+                remainingBits = remainingBits - 1
+                get call ShiftLeftUnsigned for __paer___DivideUnsignedBoth_remainder, __wideOne to __wideTmpB
+                __paer___DivideUnsignedBoth_remainder = __wideTmpB
+                get call __GetBitUnsigned for left, remainingBits to nextBit
+                if nextBit ! 0
+                    get call __ByteAtZero for __paer___DivideUnsignedBoth_remainder, __wideZero to lowByte
+                    lowByte = lowByte + 1
+                    get call __WriteByte for __paer___DivideUnsignedBoth_remainder, __wideZero, lowByte to __paer___DivideUnsignedBoth_remainder
+                end if
+                get call CompareUnsigned for __paer___DivideUnsignedBoth_remainder, right to remainderComparison
+                if remainderComparison >= 0
+                    get call SubtractUnsigned for __paer___DivideUnsignedBoth_remainder, right to __wideTmpC
+                    __paer___DivideUnsignedBoth_remainder = __wideTmpC
+                    get call __SetBitUnsigned for __paer___DivideUnsignedBoth_quotient, remainingBits, __wideOne to __paer___DivideUnsignedBoth_quotient
+                end if
+            loop
+            normalizedQuotient __
+            normalizedRemainder __
+            get call NormalizeUnsignedWide for __paer___DivideUnsignedBoth_quotient to normalizedQuotient
+            get call NormalizeUnsignedWide for __paer___DivideUnsignedBoth_remainder to normalizedRemainder
+            __paer___DivideUnsignedBoth_length = sizeOF(normalizedQuotient)
+            get call memory.__WithRange for normalizedQuotient, __paer___DivideUnsignedBoth_zero, normalizedQuotient, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_length to __paer___DivideUnsignedBoth_quotient
+            __paer___DivideUnsignedBoth_length = sizeOF(normalizedRemainder)
+            get call memory.__WithRange for normalizedRemainder, __paer___DivideUnsignedBoth_zero, normalizedRemainder, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_length to __paer___DivideUnsignedBoth_remainder
+        end if
+    end if
+    __paer___DivideUnsignedBoth_length = sizeOF(__paer___DivideUnsignedBoth_quotient)
+    get call memory.__WithRange for __paer___DivideUnsignedBoth_quotient, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_quotient, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_length to quotient
+    __paer___DivideUnsignedBoth_length = sizeOF(__paer___DivideUnsignedBoth_remainder)
+    get call memory.__WithRange for __paer___DivideUnsignedBoth_remainder, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_remainder, __paer___DivideUnsignedBoth_zero, __paer___DivideUnsignedBoth_length to remainder
+done
+
+get from DivideUnsigned for left, right to quotient
+    __paer_DivideUnsigned_zero = 0
+    __paer_DivideUnsigned_quotient __
+    get call __DivideUnsignedBoth for left, right to __paer_DivideUnsigned_quotient, __wideTmpE
+    __paer_DivideUnsigned_length = sizeOF(__paer_DivideUnsigned_quotient)
+    get call memory.__WithRange for __paer_DivideUnsigned_quotient, __paer_DivideUnsigned_zero, __paer_DivideUnsigned_quotient, __paer_DivideUnsigned_zero, __paer_DivideUnsigned_length to quotient
+done
+
+get from ModuloUnsigned for left, right to remainder
+    __paer_ModuloUnsigned_zero = 0
+    __paer_ModuloUnsigned_remainder __
+    get call __DivideUnsignedBoth for left, right to __wideTmpE, __paer_ModuloUnsigned_remainder
+    __paer_ModuloUnsigned_length = sizeOF(__paer_ModuloUnsigned_remainder)
+    get call memory.__WithRange for __paer_ModuloUnsigned_remainder, __paer_ModuloUnsigned_zero, __paer_ModuloUnsigned_remainder, __paer_ModuloUnsigned_zero, __paer_ModuloUnsigned_length to remainder
+done
+
+get from ValidateSignedWide for value to status
+    work_get_ValidateSignedWide_valueSize = sizeOF(value)
+    status = 1
+    if work_get_ValidateSignedWide_valueSize < 2
+        status = 0
+    else
+        get call __ByteAtZero for value, __wideZero to work_get_ValidateSignedWide_sign
+        if work_get_ValidateSignedWide_sign > 1
+            status = 0
+        else
+            magnitude __
+            get call __MagnitudeOfSigned for value to magnitude
+            get call ValidateUnsignedWide for magnitude to magnitudeOK
+            if magnitudeOK = 0
+                status = 0
+            else
+                get call __IsUnsignedZero for magnitude to magZero
+                if magZero = 1
+                    if work_get_ValidateSignedWide_sign = 1
+                        status = 0
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+get from __MagnitudeOfSigned for value to magnitude
+    __paer___MagnitudeOfSigned_zero = 0
+    __paer___MagnitudeOfSigned_magnitude __
+    work_get___MagnitudeOfSigned_valueSize = sizeOF(value)
+    if work_get___MagnitudeOfSigned_valueSize < 2
+        fail 1
+    else
+        magSize = work_get___MagnitudeOfSigned_valueSize - 1
+        get call memory.__Zeroed for magSize to __paer___MagnitudeOfSigned_magnitude
+        work_get___MagnitudeOfSigned_index = 0
+        do while work_get___MagnitudeOfSigned_index < magSize
+            work_get___MagnitudeOfSigned_sourceIndex = work_get___MagnitudeOfSigned_index + 1
+            get call __ByteAtZero for value, work_get___MagnitudeOfSigned_sourceIndex to work_get___MagnitudeOfSigned_byte
+            get call __WriteByte for __paer___MagnitudeOfSigned_magnitude, work_get___MagnitudeOfSigned_index, work_get___MagnitudeOfSigned_byte to __paer___MagnitudeOfSigned_magnitude
+            work_get___MagnitudeOfSigned_index = work_get___MagnitudeOfSigned_index + 1
+        loop
+        normalizedMagnitude __
+        get call NormalizeUnsignedWide for __paer___MagnitudeOfSigned_magnitude to normalizedMagnitude
+        __paer___MagnitudeOfSigned_magnitude = normalizedMagnitude
+    end if
+    __paer___MagnitudeOfSigned_length = sizeOF(__paer___MagnitudeOfSigned_magnitude)
+    get call memory.__WithRange for __paer___MagnitudeOfSigned_magnitude, __paer___MagnitudeOfSigned_zero, __paer___MagnitudeOfSigned_magnitude, __paer___MagnitudeOfSigned_zero, __paer___MagnitudeOfSigned_length to magnitude
+done
+
+get from __ApplySign for sign, magnitude to destination
+    __paer___ApplySign_zero = 0
+    __paer___ApplySign_destination __
+    get call NormalizeUnsignedWide for magnitude to __wideTmpD
+    get call __IsUnsignedZero for __wideTmpD to work_get___ApplySign_isZero
+    if work_get___ApplySign_isZero = 1
+        get call memory.__Zeroed for __wideTwo to __paer___ApplySign_destination
+        get call __WriteByte for __paer___ApplySign_destination, __wideZero, __wideZero to __paer___ApplySign_destination
+        get call __WriteByte for __paer___ApplySign_destination, __wideOne, __wideZero to __paer___ApplySign_destination
+    else
+        get call __EffectiveUnsignedLength for __wideTmpD to magLength
+        totalLength = magLength + 1
+        get call memory.__Zeroed for totalLength to __paer___ApplySign_destination
+        get call __WriteByte for __paer___ApplySign_destination, __wideZero, sign to __paer___ApplySign_destination
+        work_get___ApplySign_index = 0
+        do while work_get___ApplySign_index < magLength
+            get call __ByteAtZero for __wideTmpD, work_get___ApplySign_index to work_get___ApplySign_byte
+            work_get___ApplySign_outIndex = work_get___ApplySign_index + 1
+            get call __WriteByte for __paer___ApplySign_destination, work_get___ApplySign_outIndex, work_get___ApplySign_byte to __paer___ApplySign_destination
+            work_get___ApplySign_index = work_get___ApplySign_index + 1
+        loop
+    end if
+    __paer___ApplySign_length = sizeOF(__paer___ApplySign_destination)
+    get call memory.__WithRange for __paer___ApplySign_destination, __paer___ApplySign_zero, __paer___ApplySign_destination, __paer___ApplySign_zero, __paer___ApplySign_length to destination
+done
+
+get from NormalizeSignedWide for value to destination
+    __paer_NormalizeSignedWide_zero = 0
+    __paer_NormalizeSignedWide_destination __
+    get call __ByteAtZero for value, __wideZero to work_get_NormalizeSignedWide_sign
+    if work_get_NormalizeSignedWide_sign > 1
+        fail 1
+    else
+        get call __MagnitudeOfSigned for value to __wideTmpA
+        get call __ApplySign for work_get_NormalizeSignedWide_sign, __wideTmpA to __paer_NormalizeSignedWide_destination
+    end if
+    __paer_NormalizeSignedWide_length = sizeOF(__paer_NormalizeSignedWide_destination)
+    get call memory.__WithRange for __paer_NormalizeSignedWide_destination, __paer_NormalizeSignedWide_zero, __paer_NormalizeSignedWide_destination, __paer_NormalizeSignedWide_zero, __paer_NormalizeSignedWide_length to destination
+done
+
+get from CompareSigned for left, right to result
+    get call __ByteAtZero for left, __wideZero to work_get_CompareSigned_leftSign
+    get call __ByteAtZero for right, __wideZero to work_get_CompareSigned_rightSign
+    if work_get_CompareSigned_leftSign > 1
+        fail 1
+    else
+        if work_get_CompareSigned_rightSign > 1
+            fail 1
+        else
+            work_get_CompareSigned_leftMagnitude __
+            work_get_CompareSigned_rightMagnitude __
+            get call __MagnitudeOfSigned for left to work_get_CompareSigned_leftMagnitude
+            get call __MagnitudeOfSigned for right to work_get_CompareSigned_rightMagnitude
+            get call __IsUnsignedZero for work_get_CompareSigned_leftMagnitude to work_get_CompareSigned_leftZero
+            get call __IsUnsignedZero for work_get_CompareSigned_rightMagnitude to work_get_CompareSigned_rightZero
+            if work_get_CompareSigned_leftZero = 1
+                work_get_CompareSigned_leftSign = 0
+            end if
+            if work_get_CompareSigned_rightZero = 1
+                work_get_CompareSigned_rightSign = 0
+            end if
+            if work_get_CompareSigned_leftSign > work_get_CompareSigned_rightSign
+                result = -1
+            else
+                if work_get_CompareSigned_leftSign < work_get_CompareSigned_rightSign
+                    result = 1
+                else
+                    get call CompareUnsigned for work_get_CompareSigned_leftMagnitude, work_get_CompareSigned_rightMagnitude to work_get_CompareSigned_magnitudeComparison
+                    if work_get_CompareSigned_leftSign = 1
+                        result = 0 - work_get_CompareSigned_magnitudeComparison
+                    else
+                        result = work_get_CompareSigned_magnitudeComparison
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+get from AddSigned for left, right to destination
+    __paer_AddSigned_zero = 0
+    __paer_AddSigned_destination __
+    get call __ByteAtZero for left, __wideZero to work_get_AddSigned_leftSign
+    get call __ByteAtZero for right, __wideZero to work_get_AddSigned_rightSign
+    if work_get_AddSigned_leftSign > 1
+        fail 1
+    else
+        if work_get_AddSigned_rightSign > 1
+            fail 1
+        else
+            work_get_AddSigned_leftMagnitude __
+            work_get_AddSigned_rightMagnitude __
+            work_get_AddSigned_resultMagnitude __
+            get call __MagnitudeOfSigned for left to work_get_AddSigned_leftMagnitude
+            get call __MagnitudeOfSigned for right to work_get_AddSigned_rightMagnitude
+            get call __IsUnsignedZero for work_get_AddSigned_leftMagnitude to work_get_AddSigned_leftZero
+            get call __IsUnsignedZero for work_get_AddSigned_rightMagnitude to work_get_AddSigned_rightZero
+            if work_get_AddSigned_leftZero = 1
+                work_get_AddSigned_leftSign = 0
+            end if
+            if work_get_AddSigned_rightZero = 1
+                work_get_AddSigned_rightSign = 0
+            end if
+            if work_get_AddSigned_leftSign = work_get_AddSigned_rightSign
+                get call AddUnsigned for work_get_AddSigned_leftMagnitude, work_get_AddSigned_rightMagnitude to work_get_AddSigned_resultMagnitude
+                get call __ApplySign for work_get_AddSigned_leftSign, work_get_AddSigned_resultMagnitude to __paer_AddSigned_destination
+            else
+                get call CompareUnsigned for work_get_AddSigned_leftMagnitude, work_get_AddSigned_rightMagnitude to work_get_AddSigned_magnitudeComparison
+                if work_get_AddSigned_magnitudeComparison = 0
+                    get call memory.__Zeroed for __wideTwo to __paer_AddSigned_destination
+                else
+                    if work_get_AddSigned_magnitudeComparison > 0
+                        get call SubtractUnsigned for work_get_AddSigned_leftMagnitude, work_get_AddSigned_rightMagnitude to work_get_AddSigned_resultMagnitude
+                        get call __ApplySign for work_get_AddSigned_leftSign, work_get_AddSigned_resultMagnitude to __paer_AddSigned_destination
+                    else
+                        get call SubtractUnsigned for work_get_AddSigned_rightMagnitude, work_get_AddSigned_leftMagnitude to work_get_AddSigned_resultMagnitude
+                        get call __ApplySign for work_get_AddSigned_rightSign, work_get_AddSigned_resultMagnitude to __paer_AddSigned_destination
+                    end if
+                end if
+            end if
+        end if
+    end if
+    __paer_AddSigned_length = sizeOF(__paer_AddSigned_destination)
+    get call memory.__WithRange for __paer_AddSigned_destination, __paer_AddSigned_zero, __paer_AddSigned_destination, __paer_AddSigned_zero, __paer_AddSigned_length to destination
+done
+
+get from SubtractSigned for left, right to destination
+    __paer_SubtractSigned_zero = 0
+    __paer_SubtractSigned_destination __
+    get call __ByteAtZero for right, __wideZero to work_get_SubtractSigned_rightSign
+    if work_get_SubtractSigned_rightSign = 0
+        negSign = 1
+    else
+        negSign = 0
+    end if
+    work_get_SubtractSigned_rightMagnitude __
+    negatedRight __
+    get call __MagnitudeOfSigned for right to work_get_SubtractSigned_rightMagnitude
+    get call __ApplySign for negSign, work_get_SubtractSigned_rightMagnitude to negatedRight
+    get call AddSigned for left, negatedRight to __paer_SubtractSigned_destination
+    __paer_SubtractSigned_length = sizeOF(__paer_SubtractSigned_destination)
+    get call memory.__WithRange for __paer_SubtractSigned_destination, __paer_SubtractSigned_zero, __paer_SubtractSigned_destination, __paer_SubtractSigned_zero, __paer_SubtractSigned_length to destination
+done
+
+get from MultiplySigned for left, right to destination
+    __paer_MultiplySigned_zero = 0
+    __paer_MultiplySigned_destination __
+    get call __ByteAtZero for left, __wideZero to work_get_MultiplySigned_leftSign
+    get call __ByteAtZero for right, __wideZero to work_get_MultiplySigned_rightSign
+    if work_get_MultiplySigned_leftSign > 1
+        fail 1
+    else
+        if work_get_MultiplySigned_rightSign > 1
+            fail 1
+        else
+            work_get_MultiplySigned_leftMagnitude __
+            work_get_MultiplySigned_rightMagnitude __
+            work_get_MultiplySigned_resultMagnitude __
+            get call __MagnitudeOfSigned for left to work_get_MultiplySigned_leftMagnitude
+            get call __MagnitudeOfSigned for right to work_get_MultiplySigned_rightMagnitude
+            get call MultiplyUnsigned for work_get_MultiplySigned_leftMagnitude, work_get_MultiplySigned_rightMagnitude to work_get_MultiplySigned_resultMagnitude
+            work_get_MultiplySigned_sign = 0
+            if work_get_MultiplySigned_leftSign ! work_get_MultiplySigned_rightSign
+                work_get_MultiplySigned_sign = 1
+            end if
+            get call __ApplySign for work_get_MultiplySigned_sign, work_get_MultiplySigned_resultMagnitude to __paer_MultiplySigned_destination
+        end if
+    end if
+    __paer_MultiplySigned_length = sizeOF(__paer_MultiplySigned_destination)
+    get call memory.__WithRange for __paer_MultiplySigned_destination, __paer_MultiplySigned_zero, __paer_MultiplySigned_destination, __paer_MultiplySigned_zero, __paer_MultiplySigned_length to destination
+done
+
+get from DivideSigned for left, right to quotient
+    __paer_DivideSigned_zero = 0
+    __paer_DivideSigned_quotient __
+    get call __ByteAtZero for left, __wideZero to work_get_DivideSigned_leftSign
+    get call __ByteAtZero for right, __wideZero to work_get_DivideSigned_rightSign
+    work_get_DivideSigned_leftMagnitude __
+    work_get_DivideSigned_rightMagnitude __
+    work_get_DivideSigned_resultMagnitude __
+    get call __MagnitudeOfSigned for left to work_get_DivideSigned_leftMagnitude
+    get call __MagnitudeOfSigned for right to work_get_DivideSigned_rightMagnitude
+    work_get_DivideSigned_sign = 0
+    if work_get_DivideSigned_leftSign ! work_get_DivideSigned_rightSign
+        work_get_DivideSigned_sign = 1
+    end if
+    get call DivideUnsigned for work_get_DivideSigned_leftMagnitude, work_get_DivideSigned_rightMagnitude to work_get_DivideSigned_resultMagnitude
+    get call __ApplySign for work_get_DivideSigned_sign, work_get_DivideSigned_resultMagnitude to __paer_DivideSigned_quotient
+    __paer_DivideSigned_length = sizeOF(__paer_DivideSigned_quotient)
+    get call memory.__WithRange for __paer_DivideSigned_quotient, __paer_DivideSigned_zero, __paer_DivideSigned_quotient, __paer_DivideSigned_zero, __paer_DivideSigned_length to quotient
+done
+
+get from ModuloSigned for left, right to remainder
+    __paer_ModuloSigned_zero = 0
+    __paer_ModuloSigned_remainder __
+    get call __ByteAtZero for left, __wideZero to work_get_ModuloSigned_leftSign
+    work_get_ModuloSigned_leftMagnitude __
+    work_get_ModuloSigned_rightMagnitude __
+    work_get_ModuloSigned_resultMagnitude __
+    get call __MagnitudeOfSigned for left to work_get_ModuloSigned_leftMagnitude
+    get call __MagnitudeOfSigned for right to work_get_ModuloSigned_rightMagnitude
+    get call ModuloUnsigned for work_get_ModuloSigned_leftMagnitude, work_get_ModuloSigned_rightMagnitude to work_get_ModuloSigned_resultMagnitude
+    get call __ApplySign for work_get_ModuloSigned_leftSign, work_get_ModuloSigned_resultMagnitude to __paer_ModuloSigned_remainder
+    __paer_ModuloSigned_length = sizeOF(__paer_ModuloSigned_remainder)
+    get call memory.__WithRange for __paer_ModuloSigned_remainder, __paer_ModuloSigned_zero, __paer_ModuloSigned_remainder, __paer_ModuloSigned_zero, __paer_ModuloSigned_length to remainder
+done

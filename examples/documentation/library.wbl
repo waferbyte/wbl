@@ -1,0 +1,9 @@
+import std/2.0/binary/binary.wbl 0d289afa966dd4029aa9de2e6b4c91e9715f82404bb7f8a4eea12ddaaf06f83b as system as binary
+set to Start for
+    source = "Hello"
+    get call binary.Copy for source to copied
+    if sizeOF(copied) ! 5
+        fail 41
+    end if
+    success 0
+done

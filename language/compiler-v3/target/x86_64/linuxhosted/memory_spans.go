@@ -1,0 +1,262 @@
+package linuxhosted
+
+// Existing descriptor operations share checked span traversal on all three
+// x86-64 targets. No raw address is exposed to WBL callers. A cursor remains
+// within one descriptor payload; it advances through RightLink at boundaries.
+// Full ranges are checked by subtraction before the first write. Zero-count
+// calls retain the prior no-op behavior, including ignored offsets.
+//
+// __wbl_span_at: rdi descriptor, rsi offset; returns rax address, rcx span,
+// rbx current descriptor, rsi local offset. Clobbers rdx, preserves r8-r15.
+// Copy wrappers also preserve r9-r11, which are live across PAER snapshots.
+// Copy keeps the original forward-byte alias semantics (not public Move):
+// a destination less than eight bytes ahead uses byte writes, never a wide
+// load that would change the result of an overlapping forward copy.
+func (g *generator) emitManagedSpanRuntime() {
+	if g.usesStructural() {
+		g.structuralAssembly(`
+__wbl_span_at:
+    mov rbx,rdi
+    xor edx,edx
+.node:
+    test rbx,rbx
+    jz __wbl_fail_96
+    inc rdx
+    cmp rdx,{chainLimit}
+    ja __wbl_fail_96
+    mov rax,[rbx]
+    mov rcx,[rbx+8]
+    test rax,rax
+    jnz .extent
+    lea rax,[rbx+8]
+    mov ecx,8
+.extent:
+    cmp rsi,rcx
+    jb .found
+    sub rsi,rcx
+    mov rbx,[rbx+24]
+    jmp .node
+.found:
+    add rax,rsi
+    sub rcx,rsi
+    ret
+`)
+	} else {
+		g.line("__wbl_span_at:")
+		g.line("    mov rbx, rdi")
+		g.line("    cmp qword [rbx + 0], 0")
+		g.line("    jne .external")
+		g.line("    cmp rsi, 8")
+		g.line("    jae __wbl_fail_96")
+		g.line("    lea rax, [rbx + 8 + rsi]")
+		g.line("    mov rcx, 8")
+		g.line("    sub rcx, rsi")
+		g.line("    ret")
+		g.line(".external:")
+		g.line("    mov rdx, 0")
+		g.line(".loop:")
+		g.line("    cmp rbx, 0")
+		g.line("    je __wbl_fail_96")
+		g.line("    cmp rsi, [rbx + 8]")
+		g.line("    jb .found")
+		g.line("    sub rsi, [rbx + 8]")
+		g.line("    inc rdx")
+		g.line("    cmp rdx, %d", MemoryBlockCount+2)
+		g.line("    ja __wbl_fail_96")
+		g.line("    mov rbx, [rbx + 24]")
+		g.line("    jmp .loop")
+		g.line(".found:")
+		g.line("    mov rax, [rbx + 0]")
+		g.line("    add rax, rsi")
+		g.line("    mov rcx, [rbx + 8]")
+		g.line("    sub rcx, rsi")
+		g.line("    ret")
+	}
+	g.line("")
+	g.line("__wbl_copy_bytes:")
+	g.line("    push r9")
+	g.line("    push r10")
+	g.line("    push r11")
+	g.line("    push r12")
+	g.line("    push r13")
+	g.line("    mov r12, rdi")
+	g.line("    mov r13, rsi")
+	g.line("    mov rdi, r13")
+	g.line("    call __wbl_sizeof")
+	g.line("    mov r8, rax")
+	g.line("    mov rdi, r13")
+	g.line("    mov rsi, 0")
+	g.line("    mov rdx, r12")
+	g.line("    mov rcx, 0")
+	g.line("    call __wbl_copy_range")
+	g.line("    pop r13")
+	g.line("    pop r12")
+	g.line("    pop r11")
+	g.line("    pop r10")
+	g.line("    pop r9")
+	g.line("    ret")
+	g.line("")
+	g.line("__wbl_copy_n_bytes:")
+	g.line("    push r9")
+	g.line("    push r10")
+	g.line("    push r11")
+	g.line("    mov r8, rdx")
+	g.line("    mov rdx, rdi")
+	g.line("    mov rdi, rsi")
+	g.line("    mov rsi, 0")
+	g.line("    mov rcx, 0")
+	g.line("    call __wbl_copy_range")
+	g.line("    pop r11")
+	g.line("    pop r10")
+	g.line("    pop r9")
+	g.line("    ret")
+	g.line("")
+	g.line("__wbl_copy_range:")
+	g.line("    push rdi")
+	g.line("    mov rdi, rdx")
+	g.line("    call __wbl_paer_owned_snapshot")
+	g.line("    pop rdi")
+	g.line("    push r12")
+	g.line("    push r13")
+	g.line("    push r14")
+	g.line("    push r15")
+	g.line("    mov r12, rdi")
+	g.line("    mov r13, rsi")
+	g.line("    mov r14, rdx")
+	g.line("    mov r15, rcx")
+	g.line("    mov r9, r8")
+	if g.usesStructural() {
+		g.line("    mov rdi, r14")
+		g.line("    mov rsi, r15")
+		g.line("    mov rdx, r9")
+		g.line("    call __wbl_structural_guard_logical_write")
+	}
+	if g.usesViews() {
+		g.line("    call __wbl_view_read_enter")
+	}
+	g.line("    cmp r9, 0")
+	g.line("    je .done")
+	g.line("    mov rdi, r12")
+	g.line("    call __wbl_sizeof")
+	g.line("    cmp r13, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line("    sub rax, r13")
+	g.line("    cmp r9, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line("    mov rdi, r14")
+	g.line("    call __wbl_sizeof")
+	g.line("    cmp r15, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line("    sub rax, r15")
+	g.line("    cmp r9, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line(".next_span:")
+	g.line("    cmp r9, 0")
+	g.line("    je .done")
+	g.line("    mov rdi, r12")
+	g.line("    mov rsi, r13")
+	g.line("    call __wbl_span_at")
+	g.line("    mov r12, rbx")
+	g.line("    mov r13, rsi")
+	g.line("    mov r10, rax")
+	g.line("    mov r8, rcx")
+	g.line("    mov rdi, r14")
+	g.line("    mov rsi, r15")
+	g.line("    call __wbl_span_at")
+	g.line("    mov r14, rbx")
+	g.line("    mov r15, rsi")
+	g.line("    mov r11, rax")
+	g.line("    cmp r8, rcx")
+	g.line("    jbe .destination_fits")
+	g.line("    mov r8, rcx")
+	g.line(".destination_fits:")
+	g.line("    cmp r8, r9")
+	g.line("    jbe .count_fits")
+	g.line("    mov r8, r9")
+	g.line(".count_fits:")
+	g.line("    add r13, r8")
+	g.line("    add r15, r8")
+	g.line("    sub r9, r8")
+	g.line("    cmp r11, r10")
+	g.line("    jbe .words")
+	g.line("    mov rax, r11")
+	g.line("    sub rax, r10")
+	g.line("    cmp rax, 8")
+	g.line("    jb .bytes")
+	g.line(".words:")
+	g.line("    cmp r8, 8")
+	g.line("    jb .bytes")
+	g.line("    mov rax, [r10]")
+	g.line("    mov [r11], rax")
+	g.line("    add r10, 8")
+	g.line("    add r11, 8")
+	g.line("    sub r8, 8")
+	g.line("    jmp .words")
+	g.line(".bytes:")
+	g.line("    cmp r8, 0")
+	g.line("    je .next_span")
+	g.line("    mov al, [r10]")
+	g.line("    mov [r11], al")
+	g.line("    inc r10")
+	g.line("    inc r11")
+	g.line("    dec r8")
+	g.line("    jmp .bytes")
+	g.line(".done:")
+	g.line("    pop r15")
+	g.line("    pop r14")
+	g.line("    pop r13")
+	g.line("    pop r12")
+	g.line("    ret")
+	g.line("")
+	g.line("__wbl_zero_bytes:")
+	g.line("    push r12")
+	g.line("    push r13")
+	g.line("    push r14")
+	g.line("    mov r12, rdi")
+	g.line("    mov r13, rsi")
+	g.line("    mov r14, rdx")
+	if g.usesStructural() {
+		g.line("    call __wbl_structural_guard_logical_write")
+	}
+	g.line("    cmp r14, 0")
+	g.line("    je .done")
+	g.line("    call __wbl_sizeof")
+	g.line("    cmp r13, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line("    sub rax, r13")
+	g.line("    cmp r14, rax")
+	g.line("    ja __wbl_fail_96")
+	g.line(".next_span:")
+	g.line("    cmp r14, 0")
+	g.line("    je .done")
+	g.line("    mov rdi, r12")
+	g.line("    mov rsi, r13")
+	g.line("    call __wbl_span_at")
+	g.line("    mov r12, rbx")
+	g.line("    mov r13, rsi")
+	g.line("    cmp rcx, r14")
+	g.line("    jbe .count_fits")
+	g.line("    mov rcx, r14")
+	g.line(".count_fits:")
+	g.line("    add r13, rcx")
+	g.line("    sub r14, rcx")
+	g.line(".words:")
+	g.line("    cmp rcx, 8")
+	g.line("    jb .bytes")
+	g.line("    mov qword [rax], 0")
+	g.line("    add rax, 8")
+	g.line("    sub rcx, 8")
+	g.line("    jmp .words")
+	g.line(".bytes:")
+	g.line("    cmp rcx, 0")
+	g.line("    je .next_span")
+	g.line("    mov byte [rax], 0")
+	g.line("    inc rax")
+	g.line("    dec rcx")
+	g.line("    jmp .bytes")
+	g.line(".done:")
+	g.line("    pop r14")
+	g.line("    pop r13")
+	g.line("    pop r12")
+	g.line("    ret")
+}

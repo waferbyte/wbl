@@ -1,0 +1,271 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Waferbyte Language",
+  "scopeName": "source.wbl",
+  "patterns": [
+    {
+      "include": "#utf8-literals"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#line-continuation"
+    },
+    {
+      "include": "#imports"
+    },
+    {
+      "include": "#function-definitions"
+    },
+    {
+      "include": "#variable-views"
+    },
+    {
+      "include": "#call-phrases"
+    },
+    {
+      "include": "#qualified-names"
+    },
+    {
+      "include": "#memory-builtins"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#control-keywords"
+    },
+    {
+      "include": "#storage"
+    },
+    {
+      "include": "#sha256"
+    },
+    {
+      "include": "#decimal"
+    },
+    {
+      "include": "#hardware"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.wbl",
+          "begin": "^\\.\\..*$",
+          "end": "^\\.\\..*$"
+        },
+        {
+          "name": "comment.line.dot.wbl",
+          "match": "(^\\s*\\.(?!\\.).*$|(?<=\\s)\\.(?=\\s|$).*$)"
+        }
+      ]
+    },
+    "line-continuation": {
+      "name": "constant.character.escape.line-continuation.wbl",
+      "match": "~$"
+    },
+    "imports": {
+      "patterns": [
+        {
+          "name": "meta.import.wbl",
+          "match": "\\b(import)\\b(?:(?!$).)*?(?:(?=\\b[0-9A-Fa-f]{64}\\b)(?=[0-9A-Fa-f]*[A-Fa-f])[0-9A-Fa-f]{64}|[0-9]{64})\\s+(as)\\s+(system|internal|external)\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.import.wbl"
+            },
+            "2": {
+              "name": "keyword.other.import.wbl"
+            },
+            "3": {
+              "name": "storage.modifier.import-mode.wbl"
+            },
+            "4": {
+              "name": "keyword.other.import.wbl"
+            },
+            "5": {
+              "name": "entity.name.namespace.wbl"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.import.wbl",
+          "match": "\\b(import|as|system|internal|external)\\b"
+        }
+      ]
+    },
+    "function-definitions": {
+      "patterns": [
+        {
+          "name": "meta.function.get.definition.wbl",
+          "match": "\\b(get)\\s+(from)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.wbl"
+            },
+            "2": {
+              "name": "keyword.other.function.wbl"
+            },
+            "3": {
+              "name": "entity.name.function.wbl"
+            }
+          }
+        },
+        {
+          "name": "meta.function.set.definition.wbl",
+          "match": "\\b(set)\\s+(to)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.wbl"
+            },
+            "2": {
+              "name": "keyword.other.function.wbl"
+            },
+            "3": {
+              "name": "entity.name.function.wbl"
+            }
+          }
+        }
+      ]
+    },
+    "call-phrases": {
+      "patterns": [
+        {
+          "name": "meta.function.get.call.wbl",
+          "match": "\\b(get)\\s+(call)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.wbl"
+            },
+            "2": {
+              "name": "keyword.other.function.wbl"
+            },
+            "3": {
+              "name": "entity.name.function.call.wbl"
+            }
+          }
+        },
+        {
+          "name": "meta.function.set.call.wbl",
+          "match": "\\b(set)\\s+(call)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.wbl"
+            },
+            "2": {
+              "name": "keyword.other.function.wbl"
+            },
+            "3": {
+              "name": "entity.name.function.call.wbl"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.function.wbl",
+          "match": "\\b(for|to|done)\\b"
+        }
+      ]
+    },
+    "qualified-names": {
+      "patterns": [
+        {
+          "name": "meta.qualified-name.wbl",
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\.([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.wbl"
+            },
+            "2": {
+              "name": "variable.other.member.wbl"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.layout.wbl",
+          "match": "\\b(of|breakup)\\b"
+        }
+      ]
+    },
+    "memory-builtins": {
+      "name": "support.function.memory.wbl",
+      "match": "\\b(AT|addressAT|IN|sizeOF|aDDRESS|TRAP)\\b"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.word.wbl",
+          "match": "\\b(and|or|xor|not|shl|shr)\\b"
+        },
+        {
+          "name": "keyword.operator.symbol.wbl",
+          "match": ">=|<=|[+\\-*/%=!<>]"
+        }
+      ]
+    },
+    "control-keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.conditional.wbl",
+          "match": "\\b(if|else)\\b|\\b(end)\\s+(if)\\b"
+        },
+        {
+          "name": "keyword.control.loop.wbl",
+          "match": "\\b(do)\\s+(while)\\b|\\b(loop|continue)\\b|\\b(exit)\\s+(loop)\\b"
+        },
+        {
+          "name": "keyword.control.completion.wbl",
+          "match": "\\b(return|success|fail)\\b"
+        }
+      ]
+    },
+    "storage": {
+      "patterns": [
+        {
+          "name": "constant.numeric.decimal.storage.wbl",
+          "match": "\\b[0-9]+(?=\\s*(?:b|kb|mb|gb)\\b)"
+        },
+        {
+          "name": "storage.type.size.wbl",
+          "match": "\\b(?:b|kb|mb|gb|__)\\b"
+        }
+      ]
+    },
+    "sha256": {
+      "name": "constant.other.sha256.wbl",
+      "match": "\\b(?:(?=[0-9A-Fa-f]{64}\\b)(?=[0-9A-Fa-f]*[A-Fa-f])[0-9A-Fa-f]{64}|[0-9]{64})\\b"
+    },
+    "decimal": {
+      "name": "constant.numeric.decimal.wbl",
+      "match": "\\b[0-9]+\\b"
+    },
+    "hardware": {
+      "name": "variable.language.hardware.wbl",
+      "match": "\\b[a-z](?=[A-Z0-9]*[A-Z])[A-Z0-9]+\\b"
+    },
+    "utf8-literals": {
+      "name": "string.quoted.double.wbl",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.wbl",
+          "match": "\\\\[\"\\\\nrt0]"
+        }
+      ]
+    },
+    "variable-views": {
+      "name": "meta.binding.view.wbl",
+      "match": "^\\s*(view)\\s+((?!__\\b)[A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:=|$))",
+      "captures": {
+        "1": {
+          "name": "keyword.other.view.wbl"
+        },
+        "2": {
+          "name": "variable.other.view.wbl"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+import ../../../target/x86_64/1.0/x86_64.wbl 6c7cebb6695ecf4d7bfcf1035c431030a9e17160947e204134ff8433d083bae9 as system as x86
+
+get from AtomicCompareExchange for address, expected, replacement to previous
+done
+
+get from AtomicLoad for address to value
+done
+
+set to AtomicStore for address, value
+done
+
+set to SpinLock for address
+    acquired = 0
+    expected = 0
+    replacement = 1
+    previous = 0
+    do while acquired = 0
+        expected = 0
+        replacement = 1
+        get call AtomicCompareExchange for address, expected, replacement to previous
+        if previous = 0
+            acquired = 1
+        else
+            set call x86.Pause for
+        end if
+    loop
+done
+
+set to SpinUnlock for address
+    zero = 0
+    set call AtomicStore for address, zero
+done

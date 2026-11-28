@@ -1,0 +1,53 @@
+get from GetImageHandle for to handle
+done
+
+get from GetSystemTable for to table
+done
+
+get from Call for functionAddress, arguments, argumentCount to result
+done
+
+get from Stall for microseconds to status
+    get call GetSystemTable for to table
+    bootServices = AT(table + 96)
+    stall = AT(bootServices + 248)
+    one = 1
+    args = microseconds
+    get call Call for stall, args, one to status
+done
+
+get from ConsoleWrite for text to status
+done
+
+get from AllocatePool for poolType, size to buffer, status
+done
+
+get from FreePool for buffer to status
+done
+
+get from AllocatePages for allocateType, memoryType, pages to address, status
+done
+
+get from FreePages for address, pages to status
+done
+
+get from GetMemoryMap for bufferSize to map, mapSize, mapKey, descriptorSize, descriptorVersion, status
+done
+
+get from LocateProtocol for protocolGuid, registration to interfaceAddress, status
+done
+
+get from HandleProtocol for handle, protocolGuid to interfaceAddress, status
+done
+
+get from GetRuntimeServices for to runtimeServices
+done
+
+get from GetTime to time, status
+done
+
+get from ExitBootServices for mapBuffer, mapKey, descriptorSize, descriptorVersion to status
+done
+
+get from __CopyOut for address, byteCount to bytes
+done

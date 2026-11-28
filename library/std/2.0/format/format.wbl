@@ -1,0 +1,486 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+__formatZero = 0
+__formatOne = 1
+__formatEight = 8
+__formatTen = 10
+__formatThirtyTwo = 32
+__formatAsciiZero = 48
+__formatAsciiMinus = 45
+__formatAsciiX = 120
+__formatAsciiB = 98
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    work_get___ByteAtZero_valueSize = sizeOF(value)
+    if offset < work_get___ByteAtZero_valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+get from __EffectiveUnsignedLength for value to length
+    length = sizeOF(value)
+    if length < 1
+        length = 1
+    end if
+    do while length > 1
+        highIndex = length - 1
+        get call __ByteAtZero for value, highIndex to work_get___EffectiveUnsignedLength_high
+        if work_get___EffectiveUnsignedLength_high ! 0
+            exit loop
+        end if
+        length = length - 1
+    loop
+done
+
+get from __IsZeroWide for value to result
+    __formatZero = 0
+    get call __EffectiveUnsignedLength for value to work_get___IsZeroWide_length
+    get call __ByteAtZero for value, __formatZero to work_get___IsZeroWide_low
+    result = 0
+    if work_get___IsZeroWide_length = 1
+        if work_get___IsZeroWide_low = 0
+            result = 1
+        end if
+    end if
+done
+
+get from __NormalizeUnsigned for value to destination
+    __paer___NormalizeUnsigned_zero = 0
+    __paer___NormalizeUnsigned_destination __
+    get call __EffectiveUnsignedLength for value to work_get___NormalizeUnsigned_length
+    get call memory.__Zeroed for work_get___NormalizeUnsigned_length to __paer___NormalizeUnsigned_destination
+    work_get___NormalizeUnsigned_index = 0
+    do while work_get___NormalizeUnsigned_index < work_get___NormalizeUnsigned_length
+        get call __ByteAtZero for value, work_get___NormalizeUnsigned_index to work_get___NormalizeUnsigned_byte
+        get call memory.__WithByte for __paer___NormalizeUnsigned_destination, work_get___NormalizeUnsigned_index, work_get___NormalizeUnsigned_byte to __paer___NormalizeUnsigned_destination
+        work_get___NormalizeUnsigned_index = work_get___NormalizeUnsigned_index + 1
+    loop
+    __paer___NormalizeUnsigned_length = sizeOF(__paer___NormalizeUnsigned_destination)
+    get call memory.__WithRange for __paer___NormalizeUnsigned_destination, __paer___NormalizeUnsigned_zero, __paer___NormalizeUnsigned_destination, __paer___NormalizeUnsigned_zero, __paer___NormalizeUnsigned_length to destination
+done
+
+get from __TargetWordToWide for value to destination
+    __paer___TargetWordToWide_zero = 0
+    __paer___TargetWordToWide_destination __
+    __formatEight = 8
+    get call memory.__Zeroed for __formatEight to __paer___TargetWordToWide_destination
+    work_get___TargetWordToWide_index = 0
+    do while work_get___TargetWordToWide_index < 8
+        get call __ByteAtZero for value, work_get___TargetWordToWide_index to work_get___TargetWordToWide_byte
+        get call memory.__WithByte for __paer___TargetWordToWide_destination, work_get___TargetWordToWide_index, work_get___TargetWordToWide_byte to __paer___TargetWordToWide_destination
+        work_get___TargetWordToWide_index = work_get___TargetWordToWide_index + 1
+    loop
+    work_get___TargetWordToWide_tmp __
+    get call __NormalizeUnsigned for __paer___TargetWordToWide_destination to work_get___TargetWordToWide_tmp
+    __paer___TargetWordToWide_destination = work_get___TargetWordToWide_tmp
+    __paer___TargetWordToWide_length = sizeOF(__paer___TargetWordToWide_destination)
+    get call memory.__WithRange for __paer___TargetWordToWide_destination, __paer___TargetWordToWide_zero, __paer___TargetWordToWide_destination, __paer___TargetWordToWide_zero, __paer___TargetWordToWide_length to destination
+done
+
+get from __DivModSmall for value, divisor to quotient, remainder
+    __paer___DivModSmall_zero = 0
+    __paer___DivModSmall_quotient __
+    __paer___DivModSmall_remainder __
+    get call __EffectiveUnsignedLength for value to work_get___DivModSmall_length
+    get call memory.__Zeroed for work_get___DivModSmall_length to __paer___DivModSmall_quotient
+    __paer___DivModSmall_remainder = 0
+    __formatDivIndex = work_get___DivModSmall_length
+    do while __formatDivIndex > 0
+        __formatDivIndex = __formatDivIndex - 1
+        get call __ByteAtZero for value, __formatDivIndex to work_get___DivModSmall_byte
+        work_get___DivModSmall_current = __paer___DivModSmall_remainder * 256
+        work_get___DivModSmall_current = work_get___DivModSmall_current + work_get___DivModSmall_byte
+        q = work_get___DivModSmall_current / divisor
+        __paer___DivModSmall_remainder = work_get___DivModSmall_current % divisor
+        get call memory.__WithByte for __paer___DivModSmall_quotient, __formatDivIndex, q to __paer___DivModSmall_quotient
+    loop
+    __paer___DivModSmall_length = sizeOF(__paer___DivModSmall_quotient)
+    get call memory.__WithRange for __paer___DivModSmall_quotient, __paer___DivModSmall_zero, __paer___DivModSmall_quotient, __paer___DivModSmall_zero, __paer___DivModSmall_length to quotient
+    remainder = __paer___DivModSmall_remainder
+done
+
+get from __MulSmallAdd for value, multiplier, addend to destination
+    __paer___MulSmallAdd_zero = 0
+    __paer___MulSmallAdd_destination __
+    get call __EffectiveUnsignedLength for value to work_get___MulSmallAdd_length
+    resultLength = work_get___MulSmallAdd_length + 1
+    raw __
+    get call memory.__Zeroed for resultLength to raw
+    carry = addend
+    work_get___MulSmallAdd_index = 0
+    do while work_get___MulSmallAdd_index < work_get___MulSmallAdd_length
+        get call __ByteAtZero for value, work_get___MulSmallAdd_index to work_get___MulSmallAdd_byte
+        total = work_get___MulSmallAdd_byte * multiplier
+        total = total + carry
+        outByte = total % 256
+        carry = total / 256
+        get call memory.__WithByte for raw, work_get___MulSmallAdd_index, outByte to raw
+        work_get___MulSmallAdd_index = work_get___MulSmallAdd_index + 1
+    loop
+    get call memory.__WithByte for raw, work_get___MulSmallAdd_length, carry to raw
+    get call __NormalizeUnsigned for raw to __paer___MulSmallAdd_destination
+    __paer___MulSmallAdd_length = sizeOF(__paer___MulSmallAdd_destination)
+    get call memory.__WithRange for __paer___MulSmallAdd_destination, __paer___MulSmallAdd_zero, __paer___MulSmallAdd_destination, __paer___MulSmallAdd_zero, __paer___MulSmallAdd_length to destination
+done
+
+get from __UnsignedWideDecimal for value to destination
+    __paer___UnsignedWideDecimal_zero = 0
+    __paer___UnsignedWideDecimal_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatAsciiZero = 48
+    get call __IsZeroWide for value to work_get___UnsignedWideDecimal_isZero
+    if work_get___UnsignedWideDecimal_isZero = 1
+        get call memory.__Zeroed for __formatOne to __paer___UnsignedWideDecimal_destination
+        get call memory.__WithByte for __paer___UnsignedWideDecimal_destination, __formatZero, __formatAsciiZero to __paer___UnsignedWideDecimal_destination
+    else
+        work_get___UnsignedWideDecimal_remaining __
+        quotient __
+        work_get___UnsignedWideDecimal_digits __
+        get call __NormalizeUnsigned for value to work_get___UnsignedWideDecimal_remaining
+        get call __EffectiveUnsignedLength for value to valueLength
+        digitCapacity = valueLength * 3
+        digitCapacity = digitCapacity + 1
+        get call memory.__Zeroed for digitCapacity to work_get___UnsignedWideDecimal_digits
+        digitCount = 0
+        get call __IsZeroWide for work_get___UnsignedWideDecimal_remaining to doneFlag
+        do while doneFlag = 0
+            get call __DivModSmall for work_get___UnsignedWideDecimal_remaining, __formatTen to quotient, work_get___UnsignedWideDecimal_digit
+            work_get___UnsignedWideDecimal_ascii = work_get___UnsignedWideDecimal_digit + 48
+            get call memory.__WithByte for work_get___UnsignedWideDecimal_digits, digitCount, work_get___UnsignedWideDecimal_ascii to work_get___UnsignedWideDecimal_digits
+            digitCount = digitCount + 1
+            get call __NormalizeUnsigned for quotient to work_get___UnsignedWideDecimal_remaining
+            get call __IsZeroWide for work_get___UnsignedWideDecimal_remaining to doneFlag
+        loop
+        get call memory.__Zeroed for digitCount to __paer___UnsignedWideDecimal_destination
+        work_get___UnsignedWideDecimal_index = 0
+        do while work_get___UnsignedWideDecimal_index < digitCount
+            work_get___UnsignedWideDecimal_reverse = digitCount - work_get___UnsignedWideDecimal_index
+            work_get___UnsignedWideDecimal_reverse = work_get___UnsignedWideDecimal_reverse - 1
+            get call __ByteAtZero for work_get___UnsignedWideDecimal_digits, work_get___UnsignedWideDecimal_reverse to work_get___UnsignedWideDecimal_byte
+            get call memory.__WithByte for __paer___UnsignedWideDecimal_destination, work_get___UnsignedWideDecimal_index, work_get___UnsignedWideDecimal_byte to __paer___UnsignedWideDecimal_destination
+            work_get___UnsignedWideDecimal_index = work_get___UnsignedWideDecimal_index + 1
+        loop
+    end if
+    __paer___UnsignedWideDecimal_length = sizeOF(__paer___UnsignedWideDecimal_destination)
+    get call memory.__WithRange for __paer___UnsignedWideDecimal_destination, __paer___UnsignedWideDecimal_zero, __paer___UnsignedWideDecimal_destination, __paer___UnsignedWideDecimal_zero, __paer___UnsignedWideDecimal_length to destination
+done
+
+get from UnsignedWideDecimal for value to destination
+    __paer_UnsignedWideDecimal_zero = 0
+    __paer_UnsignedWideDecimal_destination __
+    get call __UnsignedWideDecimal for value to __paer_UnsignedWideDecimal_destination
+    __paer_UnsignedWideDecimal_length = sizeOF(__paer_UnsignedWideDecimal_destination)
+    get call memory.__WithRange for __paer_UnsignedWideDecimal_destination, __paer_UnsignedWideDecimal_zero, __paer_UnsignedWideDecimal_destination, __paer_UnsignedWideDecimal_zero, __paer_UnsignedWideDecimal_length to destination
+done
+
+get from UnsignedDecimal for value to destination
+    work_get_UnsignedDecimal_wide __
+    get call __TargetWordToWide for value to work_get_UnsignedDecimal_wide
+    get call __UnsignedWideDecimal for work_get_UnsignedDecimal_wide to destination
+done
+
+get from SignedDecimal for value to destination
+    __paer_SignedDecimal_zero = 0
+    __paer_SignedDecimal_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatThirtyTwo = 32
+    __formatAsciiZero = 48
+    __formatAsciiMinus = 45
+    if value = 0
+        get call memory.__Zeroed for __formatOne to __paer_SignedDecimal_destination
+        get call memory.__WithByte for __paer_SignedDecimal_destination, __formatZero, __formatAsciiZero to __paer_SignedDecimal_destination
+    else
+        if value > 0
+            get call UnsignedDecimal for value to __paer_SignedDecimal_destination
+        else
+            work_get_SignedDecimal_digits __
+            get call memory.__Zeroed for __formatThirtyTwo to work_get_SignedDecimal_digits
+            count = 0
+            work_get_SignedDecimal_current = value
+            do while work_get_SignedDecimal_current ! 0
+                remainder = work_get_SignedDecimal_current % 10
+                if remainder < 0
+                    remainder = 0 - remainder
+                end if
+                work_get_SignedDecimal_ascii = remainder + 48
+                get call memory.__WithByte for work_get_SignedDecimal_digits, count, work_get_SignedDecimal_ascii to work_get_SignedDecimal_digits
+                count = count + 1
+                work_get_SignedDecimal_current = work_get_SignedDecimal_current / 10
+            loop
+            work_get_SignedDecimal_outSize = count + 1
+            get call memory.__Zeroed for work_get_SignedDecimal_outSize to __paer_SignedDecimal_destination
+            get call memory.__WithByte for __paer_SignedDecimal_destination, __formatZero, __formatAsciiMinus to __paer_SignedDecimal_destination
+            work_get_SignedDecimal_index = 0
+            do while work_get_SignedDecimal_index < count
+                work_get_SignedDecimal_reverse = count - work_get_SignedDecimal_index
+                work_get_SignedDecimal_reverse = work_get_SignedDecimal_reverse - 1
+                get call __ByteAtZero for work_get_SignedDecimal_digits, work_get_SignedDecimal_reverse to work_get_SignedDecimal_byte
+                work_get_SignedDecimal_outIndex = work_get_SignedDecimal_index + 1
+                get call memory.__WithByte for __paer_SignedDecimal_destination, work_get_SignedDecimal_outIndex, work_get_SignedDecimal_byte to __paer_SignedDecimal_destination
+                work_get_SignedDecimal_index = work_get_SignedDecimal_index + 1
+            loop
+        end if
+    end if
+    __paer_SignedDecimal_length = sizeOF(__paer_SignedDecimal_destination)
+    get call memory.__WithRange for __paer_SignedDecimal_destination, __paer_SignedDecimal_zero, __paer_SignedDecimal_destination, __paer_SignedDecimal_zero, __paer_SignedDecimal_length to destination
+done
+
+get from __SignedWideMagnitude for value to magnitude, negative
+    __paer___SignedWideMagnitude_zero = 0
+    __paer___SignedWideMagnitude_magnitude __
+    __paer___SignedWideMagnitude_negative __
+    __formatZero = 0
+    __paer___SignedWideMagnitude_negative = 0
+    work_get___SignedWideMagnitude_valueSize = sizeOF(value)
+    if work_get___SignedWideMagnitude_valueSize >= 2
+        get call __ByteAtZero for value, __formatZero to sign
+        if sign > 1
+            fail 1
+        end if
+        if sign = 1
+            __paer___SignedWideMagnitude_negative = 1
+        end if
+        work_get___SignedWideMagnitude_magSize = work_get___SignedWideMagnitude_valueSize - 1
+        get call memory.__Zeroed for work_get___SignedWideMagnitude_magSize to __paer___SignedWideMagnitude_magnitude
+        work_get___SignedWideMagnitude_index = 0
+        do while work_get___SignedWideMagnitude_index < work_get___SignedWideMagnitude_magSize
+            work_get___SignedWideMagnitude_sourceIndex = work_get___SignedWideMagnitude_index + 1
+            get call __ByteAtZero for value, work_get___SignedWideMagnitude_sourceIndex to work_get___SignedWideMagnitude_byte
+            get call memory.__WithByte for __paer___SignedWideMagnitude_magnitude, work_get___SignedWideMagnitude_index, work_get___SignedWideMagnitude_byte to __paer___SignedWideMagnitude_magnitude
+            work_get___SignedWideMagnitude_index = work_get___SignedWideMagnitude_index + 1
+        loop
+        work_get___SignedWideMagnitude_normalized __
+        get call __NormalizeUnsigned for __paer___SignedWideMagnitude_magnitude to work_get___SignedWideMagnitude_normalized
+        __paer___SignedWideMagnitude_magnitude = work_get___SignedWideMagnitude_normalized
+        get call __IsZeroWide for __paer___SignedWideMagnitude_magnitude to work_get___SignedWideMagnitude_isZero
+        if work_get___SignedWideMagnitude_isZero = 1
+            __paer___SignedWideMagnitude_negative = 0
+        end if
+    else
+        get call __NormalizeUnsigned for value to __paer___SignedWideMagnitude_magnitude
+    end if
+    __paer___SignedWideMagnitude_length = sizeOF(__paer___SignedWideMagnitude_magnitude)
+    get call memory.__WithRange for __paer___SignedWideMagnitude_magnitude, __paer___SignedWideMagnitude_zero, __paer___SignedWideMagnitude_magnitude, __paer___SignedWideMagnitude_zero, __paer___SignedWideMagnitude_length to magnitude
+    negative = __paer___SignedWideMagnitude_negative
+done
+
+get from SignedWideDecimal for value to destination
+    __paer_SignedWideDecimal_zero = 0
+    __paer_SignedWideDecimal_destination __
+    __formatZero = 0
+    __formatAsciiMinus = 45
+    work_get_SignedWideDecimal_magnitude __
+    decimal __
+    get call __SignedWideMagnitude for value to work_get_SignedWideDecimal_magnitude, work_get_SignedWideDecimal_negative
+    get call __UnsignedWideDecimal for work_get_SignedWideDecimal_magnitude to decimal
+    if work_get_SignedWideDecimal_negative = 1
+        decimalSize = sizeOF(decimal)
+        work_get_SignedWideDecimal_outSize = decimalSize + 1
+        get call memory.__Zeroed for work_get_SignedWideDecimal_outSize to __paer_SignedWideDecimal_destination
+        get call memory.__WithByte for __paer_SignedWideDecimal_destination, __formatZero, __formatAsciiMinus to __paer_SignedWideDecimal_destination
+        work_get_SignedWideDecimal_index = 0
+        do while work_get_SignedWideDecimal_index < decimalSize
+            get call __ByteAtZero for decimal, work_get_SignedWideDecimal_index to work_get_SignedWideDecimal_byte
+            work_get_SignedWideDecimal_outIndex = work_get_SignedWideDecimal_index + 1
+            get call memory.__WithByte for __paer_SignedWideDecimal_destination, work_get_SignedWideDecimal_outIndex, work_get_SignedWideDecimal_byte to __paer_SignedWideDecimal_destination
+            work_get_SignedWideDecimal_index = work_get_SignedWideDecimal_index + 1
+        loop
+    else
+        decimalSize = sizeOF(decimal)
+        get call memory.__WithRange for decimal, __formatZero, decimal, __formatZero, decimalSize to __paer_SignedWideDecimal_destination
+    end if
+    __paer_SignedWideDecimal_length = sizeOF(__paer_SignedWideDecimal_destination)
+    get call memory.__WithRange for __paer_SignedWideDecimal_destination, __paer_SignedWideDecimal_zero, __paer_SignedWideDecimal_destination, __paer_SignedWideDecimal_zero, __paer_SignedWideDecimal_length to destination
+done
+
+get from WideDecimal for value to destination
+    __paer_WideDecimal_zero = 0
+    __paer_WideDecimal_destination __
+    get call SignedWideDecimal for value to __paer_WideDecimal_destination
+    __paer_WideDecimal_length = sizeOF(__paer_WideDecimal_destination)
+    get call memory.__WithRange for __paer_WideDecimal_destination, __paer_WideDecimal_zero, __paer_WideDecimal_destination, __paer_WideDecimal_zero, __paer_WideDecimal_length to destination
+done
+
+get from ParseUnsignedWideDecimal for text to destination
+    __paer_ParseUnsignedWideDecimal_zero = 0
+    __paer_ParseUnsignedWideDecimal_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatAsciiZero = 48
+    work_get_ParseUnsignedWideDecimal_textSize = sizeOF(text)
+    if work_get_ParseUnsignedWideDecimal_textSize < 1
+        fail 1
+    else
+        work_get_ParseUnsignedWideDecimal_current __
+        work_get_ParseUnsignedWideDecimal_tmp __
+        get call memory.__Zeroed for __formatOne to work_get_ParseUnsignedWideDecimal_current
+        work_get_ParseUnsignedWideDecimal_index = 0
+        do while work_get_ParseUnsignedWideDecimal_index < work_get_ParseUnsignedWideDecimal_textSize
+            get call __ByteAtZero for text, work_get_ParseUnsignedWideDecimal_index to work_get_ParseUnsignedWideDecimal_byte
+            if work_get_ParseUnsignedWideDecimal_byte < 48
+                fail 1
+            end if
+            if work_get_ParseUnsignedWideDecimal_byte > 57
+                fail 1
+            end if
+            work_get_ParseUnsignedWideDecimal_digit = work_get_ParseUnsignedWideDecimal_byte - 48
+            get call __MulSmallAdd for work_get_ParseUnsignedWideDecimal_current, __formatTen, work_get_ParseUnsignedWideDecimal_digit to work_get_ParseUnsignedWideDecimal_tmp
+            get call __NormalizeUnsigned for work_get_ParseUnsignedWideDecimal_tmp to work_get_ParseUnsignedWideDecimal_current
+            work_get_ParseUnsignedWideDecimal_index = work_get_ParseUnsignedWideDecimal_index + 1
+        loop
+        get call __NormalizeUnsigned for work_get_ParseUnsignedWideDecimal_current to __paer_ParseUnsignedWideDecimal_destination
+    end if
+    __paer_ParseUnsignedWideDecimal_length = sizeOF(__paer_ParseUnsignedWideDecimal_destination)
+    get call memory.__WithRange for __paer_ParseUnsignedWideDecimal_destination, __paer_ParseUnsignedWideDecimal_zero, __paer_ParseUnsignedWideDecimal_destination, __paer_ParseUnsignedWideDecimal_zero, __paer_ParseUnsignedWideDecimal_length to destination
+done
+
+get from ParseSignedWideDecimal for text to destination
+    __paer_ParseSignedWideDecimal_zero = 0
+    __paer_ParseSignedWideDecimal_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatAsciiMinus = 45
+    work_get_ParseSignedWideDecimal_textSize = sizeOF(text)
+    if work_get_ParseSignedWideDecimal_textSize < 1
+        fail 1
+    else
+        get call __ByteAtZero for text, __formatZero to first
+        work_get_ParseSignedWideDecimal_negative = 0
+        start = 0
+        if first = __formatAsciiMinus
+            work_get_ParseSignedWideDecimal_negative = 1
+            start = 1
+        end if
+        if start >= work_get_ParseSignedWideDecimal_textSize
+            fail 1
+        else
+            digitsSize = work_get_ParseSignedWideDecimal_textSize - start
+            work_get_ParseSignedWideDecimal_digits __
+            work_get_ParseSignedWideDecimal_magnitude __
+            get call memory.__Zeroed for digitsSize to work_get_ParseSignedWideDecimal_digits
+            work_get_ParseSignedWideDecimal_index = 0
+            do while work_get_ParseSignedWideDecimal_index < digitsSize
+                work_get_ParseSignedWideDecimal_sourceIndex = work_get_ParseSignedWideDecimal_index + start
+                get call __ByteAtZero for text, work_get_ParseSignedWideDecimal_sourceIndex to work_get_ParseSignedWideDecimal_byte
+                get call memory.__WithByte for work_get_ParseSignedWideDecimal_digits, work_get_ParseSignedWideDecimal_index, work_get_ParseSignedWideDecimal_byte to work_get_ParseSignedWideDecimal_digits
+                work_get_ParseSignedWideDecimal_index = work_get_ParseSignedWideDecimal_index + 1
+            loop
+            get call ParseUnsignedWideDecimal for work_get_ParseSignedWideDecimal_digits to work_get_ParseSignedWideDecimal_magnitude
+            get call __IsZeroWide for work_get_ParseSignedWideDecimal_magnitude to work_get_ParseSignedWideDecimal_isZero
+            if work_get_ParseSignedWideDecimal_isZero = 1
+                work_get_ParseSignedWideDecimal_negative = 0
+            end if
+            work_get_ParseSignedWideDecimal_magSize = sizeOF(work_get_ParseSignedWideDecimal_magnitude)
+            work_get_ParseSignedWideDecimal_outSize = work_get_ParseSignedWideDecimal_magSize + 1
+            get call memory.__Zeroed for work_get_ParseSignedWideDecimal_outSize to __paer_ParseSignedWideDecimal_destination
+            get call memory.__WithByte for __paer_ParseSignedWideDecimal_destination, __formatZero, work_get_ParseSignedWideDecimal_negative to __paer_ParseSignedWideDecimal_destination
+            work_get_ParseSignedWideDecimal_index = 0
+            do while work_get_ParseSignedWideDecimal_index < work_get_ParseSignedWideDecimal_magSize
+                get call __ByteAtZero for work_get_ParseSignedWideDecimal_magnitude, work_get_ParseSignedWideDecimal_index to work_get_ParseSignedWideDecimal_byte
+                work_get_ParseSignedWideDecimal_outIndex = work_get_ParseSignedWideDecimal_index + 1
+                get call memory.__WithByte for __paer_ParseSignedWideDecimal_destination, work_get_ParseSignedWideDecimal_outIndex, work_get_ParseSignedWideDecimal_byte to __paer_ParseSignedWideDecimal_destination
+                work_get_ParseSignedWideDecimal_index = work_get_ParseSignedWideDecimal_index + 1
+            loop
+        end if
+    end if
+    __paer_ParseSignedWideDecimal_length = sizeOF(__paer_ParseSignedWideDecimal_destination)
+    get call memory.__WithRange for __paer_ParseSignedWideDecimal_destination, __paer_ParseSignedWideDecimal_zero, __paer_ParseSignedWideDecimal_destination, __paer_ParseSignedWideDecimal_zero, __paer_ParseSignedWideDecimal_length to destination
+done
+
+get from __NibbleAscii for value to ascii
+    if value < 10
+        ascii = value + 48
+    else
+        ascii = value + 55
+    end if
+done
+
+get from HexView for value to destination
+    __paer_HexView_zero = 0
+    __paer_HexView_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatEight = 8
+    __formatAsciiZero = 48
+    __formatAsciiX = 120
+    work_get_HexView_wide __
+    work_get_HexView_normalized __
+    get call memory.__Zeroed for __formatEight to work_get_HexView_wide
+    work_get_HexView_index = 0
+    do while work_get_HexView_index < 8
+        get call __ByteAtZero for value, work_get_HexView_index to work_get_HexView_byte
+        get call memory.__WithByte for work_get_HexView_wide, work_get_HexView_index, work_get_HexView_byte to work_get_HexView_wide
+        work_get_HexView_index = work_get_HexView_index + 1
+    loop
+    get call __NormalizeUnsigned for work_get_HexView_wide to work_get_HexView_normalized
+    get call __EffectiveUnsignedLength for work_get_HexView_normalized to work_get_HexView_length
+    work_get_HexView_outSize = work_get_HexView_length * 2
+    work_get_HexView_outSize = work_get_HexView_outSize + 2
+    get call memory.__Zeroed for work_get_HexView_outSize to __paer_HexView_destination
+    get call memory.__WithByte for __paer_HexView_destination, __formatZero, __formatAsciiZero to __paer_HexView_destination
+    get call memory.__WithByte for __paer_HexView_destination, __formatOne, __formatAsciiX to __paer_HexView_destination
+    work_get_HexView_outIndex = 2
+    work_get_HexView_remaining = work_get_HexView_length
+    do while work_get_HexView_remaining > 0
+        work_get_HexView_remaining = work_get_HexView_remaining - 1
+        get call __ByteAtZero for work_get_HexView_normalized, work_get_HexView_remaining to work_get_HexView_byte
+        work_get_HexView_high = work_get_HexView_byte / 16
+        work_get_HexView_low = work_get_HexView_byte % 16
+        get call __NibbleAscii for work_get_HexView_high to highAscii
+        get call __NibbleAscii for work_get_HexView_low to lowAscii
+        get call memory.__WithByte for __paer_HexView_destination, work_get_HexView_outIndex, highAscii to __paer_HexView_destination
+        work_get_HexView_outIndex = work_get_HexView_outIndex + 1
+        get call memory.__WithByte for __paer_HexView_destination, work_get_HexView_outIndex, lowAscii to __paer_HexView_destination
+        work_get_HexView_outIndex = work_get_HexView_outIndex + 1
+    loop
+    __paer_HexView_length = sizeOF(__paer_HexView_destination)
+    get call memory.__WithRange for __paer_HexView_destination, __paer_HexView_zero, __paer_HexView_destination, __paer_HexView_zero, __paer_HexView_length to destination
+done
+
+get from BinaryView for value to destination
+    __paer_BinaryView_zero = 0
+    __paer_BinaryView_destination __
+    __formatZero = 0
+    __formatOne = 1
+    __formatEight = 8
+    __formatAsciiZero = 48
+    __formatAsciiB = 98
+    work_get_BinaryView_wide __
+    work_get_BinaryView_normalized __
+    get call memory.__Zeroed for __formatEight to work_get_BinaryView_wide
+    work_get_BinaryView_index = 0
+    do while work_get_BinaryView_index < 8
+        get call __ByteAtZero for value, work_get_BinaryView_index to work_get_BinaryView_byte
+        get call memory.__WithByte for work_get_BinaryView_wide, work_get_BinaryView_index, work_get_BinaryView_byte to work_get_BinaryView_wide
+        work_get_BinaryView_index = work_get_BinaryView_index + 1
+    loop
+    get call __NormalizeUnsigned for work_get_BinaryView_wide to work_get_BinaryView_normalized
+    get call __EffectiveUnsignedLength for work_get_BinaryView_normalized to work_get_BinaryView_length
+    work_get_BinaryView_outSize = work_get_BinaryView_length * 8
+    work_get_BinaryView_outSize = work_get_BinaryView_outSize + 2
+    get call memory.__Zeroed for work_get_BinaryView_outSize to __paer_BinaryView_destination
+    get call memory.__WithByte for __paer_BinaryView_destination, __formatZero, __formatAsciiZero to __paer_BinaryView_destination
+    get call memory.__WithByte for __paer_BinaryView_destination, __formatOne, __formatAsciiB to __paer_BinaryView_destination
+    work_get_BinaryView_outIndex = 2
+    work_get_BinaryView_remaining = work_get_BinaryView_length
+    do while work_get_BinaryView_remaining > 0
+        work_get_BinaryView_remaining = work_get_BinaryView_remaining - 1
+        get call __ByteAtZero for work_get_BinaryView_normalized, work_get_BinaryView_remaining to work_get_BinaryView_byte
+        mask = 128
+        do while mask > 0
+            bit = (work_get_BinaryView_byte / mask) % 2
+            work_get_BinaryView_ascii = bit + 48
+            get call memory.__WithByte for __paer_BinaryView_destination, work_get_BinaryView_outIndex, work_get_BinaryView_ascii to __paer_BinaryView_destination
+            work_get_BinaryView_outIndex = work_get_BinaryView_outIndex + 1
+            mask = mask / 2
+        loop
+    loop
+    __paer_BinaryView_length = sizeOF(__paer_BinaryView_destination)
+    get call memory.__WithRange for __paer_BinaryView_destination, __paer_BinaryView_zero, __paer_BinaryView_destination, __paer_BinaryView_zero, __paer_BinaryView_length to destination
+done

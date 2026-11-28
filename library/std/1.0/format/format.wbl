@@ -1,0 +1,452 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+__formatZero = 0
+__formatOne = 1
+__formatEight = 8
+__formatTen = 10
+__formatThirtyTwo = 32
+__formatAsciiZero = 48
+__formatAsciiMinus = 45
+__formatAsciiX = 120
+__formatAsciiB = 98
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    valueSize = sizeOF(value)
+    if offset < valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+get from __EffectiveUnsignedLength for value to length
+    length = sizeOF(value)
+    if length < 1
+        length = 1
+    end if
+    do while length > 1
+        highIndex = length - 1
+        get call __ByteAtZero for value, highIndex to high
+        if high ! 0
+            exit loop
+        end if
+        length = length - 1
+    loop
+done
+
+get from __IsZeroWide for value to result
+    __formatZero = 0
+    get call __EffectiveUnsignedLength for value to length
+    get call __ByteAtZero for value, __formatZero to low
+    result = 0
+    if length = 1
+        if low = 0
+            result = 1
+        end if
+    end if
+done
+
+set to __NormalizeUnsigned for value, destination
+    get call __EffectiveUnsignedLength for value to length
+    set call memory.__ResizeZero for destination, length
+    index = 0
+    do while index < length
+        get call __ByteAtZero for value, index to byte
+        set call memory.__WriteByte for destination, index, byte
+        index = index + 1
+    loop
+done
+
+set to __TargetWordToWide for value, destination
+    __formatEight = 8
+    set call memory.__ResizeZero for destination, __formatEight
+    index = 0
+    do while index < 8
+        get call __ByteAtZero for value, index to byte
+        set call memory.__WriteByte for destination, index, byte
+        index = index + 1
+    loop
+    tmp __
+    set call __NormalizeUnsigned for destination, tmp
+    destination = tmp
+done
+
+set to __DivModSmall for value, divisor, quotient, remainder
+    get call __EffectiveUnsignedLength for value to length
+    set call memory.__ResizeZero for quotient, length
+    remainder = 0
+    __formatDivIndex = length
+    do while __formatDivIndex > 0
+        __formatDivIndex = __formatDivIndex - 1
+        get call __ByteAtZero for value, __formatDivIndex to byte
+        current = remainder * 256
+        current = current + byte
+        q = current / divisor
+        remainder = current % divisor
+        set call memory.__WriteByte for quotient, __formatDivIndex, q
+    loop
+done
+
+set to __MulSmallAdd for value, multiplier, addend, destination
+    get call __EffectiveUnsignedLength for value to length
+    resultLength = length + 1
+    raw __
+    set call memory.__ResizeZero for raw, resultLength
+    carry = addend
+    index = 0
+    do while index < length
+        get call __ByteAtZero for value, index to byte
+        total = byte * multiplier
+        total = total + carry
+        outByte = total % 256
+        carry = total / 256
+        set call memory.__WriteByte for raw, index, outByte
+        index = index + 1
+    loop
+    set call memory.__WriteByte for raw, length, carry
+    set call __NormalizeUnsigned for raw, destination
+done
+
+set to __UnsignedWideDecimal for value, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatAsciiZero = 48
+    get call __IsZeroWide for value to isZero
+    if isZero = 1
+        set call memory.__ResizeZero for destination, __formatOne
+        set call memory.__WriteByte for destination, __formatZero, __formatAsciiZero
+    else
+        remaining __
+        quotient __
+        digits __
+        set call __NormalizeUnsigned for value, remaining
+        get call __EffectiveUnsignedLength for value to valueLength
+        digitCapacity = valueLength * 3
+        digitCapacity = digitCapacity + 1
+        set call memory.__ResizeZero for digits, digitCapacity
+        digitCount = 0
+        get call __IsZeroWide for remaining to doneFlag
+        do while doneFlag = 0
+            set call __DivModSmall for remaining, __formatTen, quotient, digit
+            ascii = digit + 48
+            set call memory.__WriteByte for digits, digitCount, ascii
+            digitCount = digitCount + 1
+            set call __NormalizeUnsigned for quotient, remaining
+            get call __IsZeroWide for remaining to doneFlag
+        loop
+        set call memory.__ResizeZero for destination, digitCount
+        index = 0
+        do while index < digitCount
+            reverse = digitCount - index
+            reverse = reverse - 1
+            get call __ByteAtZero for digits, reverse to byte
+            set call memory.__WriteByte for destination, index, byte
+            index = index + 1
+        loop
+    end if
+done
+
+set to UnsignedWideDecimal for value, destination
+    set call __UnsignedWideDecimal for value, destination
+done
+
+set to UnsignedDecimal for value, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatThirtyTwo = 32
+    __formatAsciiZero = 48
+    if value = 0
+        set call memory.__ResizeZero for destination, __formatOne
+        set call memory.__WriteByte for destination, __formatZero, __formatAsciiZero
+    else
+        digits __
+        set call memory.__ResizeZero for digits, __formatThirtyTwo
+        count = 0
+        current = value
+        do while current ! 0
+            remainder = current % 10
+            ascii = remainder + 48
+            set call memory.__WriteByte for digits, count, ascii
+            count = count + 1
+            current = current / 10
+        loop
+        set call memory.__ResizeZero for destination, count
+        index = 0
+        do while index < count
+            reverse = count - index
+            reverse = reverse - 1
+            get call __ByteAtZero for digits, reverse to byte
+            set call memory.__WriteByte for destination, index, byte
+            index = index + 1
+        loop
+    end if
+done
+
+set to SignedDecimal for value, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatThirtyTwo = 32
+    __formatAsciiZero = 48
+    __formatAsciiMinus = 45
+    if value = 0
+        set call memory.__ResizeZero for destination, __formatOne
+        set call memory.__WriteByte for destination, __formatZero, __formatAsciiZero
+    else
+        if value > 0
+            set call UnsignedDecimal for value, destination
+        else
+            digits __
+            set call memory.__ResizeZero for digits, __formatThirtyTwo
+            count = 0
+            current = value
+            do while current ! 0
+                remainder = current % 10
+                if remainder < 0
+                    remainder = 0 - remainder
+                end if
+                ascii = remainder + 48
+                set call memory.__WriteByte for digits, count, ascii
+                count = count + 1
+                current = current / 10
+            loop
+            outSize = count + 1
+            set call memory.__ResizeZero for destination, outSize
+            set call memory.__WriteByte for destination, __formatZero, __formatAsciiMinus
+            index = 0
+            do while index < count
+                reverse = count - index
+                reverse = reverse - 1
+                get call __ByteAtZero for digits, reverse to byte
+                outIndex = index + 1
+                set call memory.__WriteByte for destination, outIndex, byte
+                index = index + 1
+            loop
+        end if
+    end if
+done
+
+set to __SignedWideMagnitude for value, magnitude, negative
+    __formatZero = 0
+    negative = 0
+    valueSize = sizeOF(value)
+    if valueSize >= 2
+        get call __ByteAtZero for value, __formatZero to sign
+        if sign > 1
+            fail 1
+        end if
+        if sign = 1
+            negative = 1
+        end if
+        magSize = valueSize - 1
+        set call memory.__ResizeZero for magnitude, magSize
+        index = 0
+        do while index < magSize
+            sourceIndex = index + 1
+            get call __ByteAtZero for value, sourceIndex to byte
+            set call memory.__WriteByte for magnitude, index, byte
+            index = index + 1
+        loop
+        normalized __
+        set call __NormalizeUnsigned for magnitude, normalized
+        magnitude = normalized
+        get call __IsZeroWide for magnitude to isZero
+        if isZero = 1
+            negative = 0
+        end if
+    else
+        set call __NormalizeUnsigned for value, magnitude
+    end if
+done
+
+set to SignedWideDecimal for value, destination
+    __formatZero = 0
+    __formatAsciiMinus = 45
+    magnitude __
+    decimal __
+    set call __SignedWideMagnitude for value, magnitude, negative
+    set call __UnsignedWideDecimal for magnitude, decimal
+    if negative = 1
+        decimalSize = sizeOF(decimal)
+        outSize = decimalSize + 1
+        set call memory.__ResizeZero for destination, outSize
+        set call memory.__WriteByte for destination, __formatZero, __formatAsciiMinus
+        index = 0
+        do while index < decimalSize
+            get call __ByteAtZero for decimal, index to byte
+            outIndex = index + 1
+            set call memory.__WriteByte for destination, outIndex, byte
+            index = index + 1
+        loop
+    else
+        destination = decimal
+    end if
+done
+
+set to WideDecimal for value, destination
+    set call SignedWideDecimal for value, destination
+done
+
+set to ParseUnsignedWideDecimal for text, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatTen = 10
+    __formatAsciiZero = 48
+    textSize = sizeOF(text)
+    if textSize < 1
+        fail 1
+    else
+        current __
+        tmp __
+        set call memory.__ResizeZero for current, __formatOne
+        index = 0
+        do while index < textSize
+            get call __ByteAtZero for text, index to byte
+            if byte < 48
+                fail 1
+            end if
+            if byte > 57
+                fail 1
+            end if
+            digit = byte - 48
+            set call __MulSmallAdd for current, __formatTen, digit, tmp
+            set call __NormalizeUnsigned for tmp, current
+            index = index + 1
+        loop
+        set call __NormalizeUnsigned for current, destination
+    end if
+done
+
+set to ParseSignedWideDecimal for text, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatAsciiMinus = 45
+    textSize = sizeOF(text)
+    if textSize < 1
+        fail 1
+    else
+        get call __ByteAtZero for text, __formatZero to first
+        negative = 0
+        start = 0
+        if first = __formatAsciiMinus
+            negative = 1
+            start = 1
+        end if
+        if start >= textSize
+            fail 1
+        else
+            digitsSize = textSize - start
+            digits __
+            magnitude __
+            set call memory.__ResizeZero for digits, digitsSize
+            index = 0
+            do while index < digitsSize
+                sourceIndex = index + start
+                get call __ByteAtZero for text, sourceIndex to byte
+                set call memory.__WriteByte for digits, index, byte
+                index = index + 1
+            loop
+            set call ParseUnsignedWideDecimal for digits, magnitude
+            get call __IsZeroWide for magnitude to isZero
+            if isZero = 1
+                negative = 0
+            end if
+            magSize = sizeOF(magnitude)
+            outSize = magSize + 1
+            set call memory.__ResizeZero for destination, outSize
+            set call memory.__WriteByte for destination, __formatZero, negative
+            index = 0
+            do while index < magSize
+                get call __ByteAtZero for magnitude, index to byte
+                outIndex = index + 1
+                set call memory.__WriteByte for destination, outIndex, byte
+                index = index + 1
+            loop
+        end if
+    end if
+done
+
+get from __NibbleAscii for value to ascii
+    if value < 10
+        ascii = value + 48
+    else
+        ascii = value + 55
+    end if
+done
+
+set to HexView for value, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatEight = 8
+    __formatAsciiZero = 48
+    __formatAsciiX = 120
+    wide __
+    normalized __
+    set call memory.__ResizeZero for wide, __formatEight
+    index = 0
+    do while index < 8
+        get call __ByteAtZero for value, index to byte
+        set call memory.__WriteByte for wide, index, byte
+        index = index + 1
+    loop
+    set call __NormalizeUnsigned for wide, normalized
+    get call __EffectiveUnsignedLength for normalized to length
+    outSize = length * 2
+    outSize = outSize + 2
+    set call memory.__ResizeZero for destination, outSize
+    set call memory.__WriteByte for destination, __formatZero, __formatAsciiZero
+    set call memory.__WriteByte for destination, __formatOne, __formatAsciiX
+    outIndex = 2
+    remaining = length
+    do while remaining > 0
+        remaining = remaining - 1
+        get call __ByteAtZero for normalized, remaining to byte
+        high = byte / 16
+        low = byte % 16
+        get call __NibbleAscii for high to highAscii
+        get call __NibbleAscii for low to lowAscii
+        set call memory.__WriteByte for destination, outIndex, highAscii
+        outIndex = outIndex + 1
+        set call memory.__WriteByte for destination, outIndex, lowAscii
+        outIndex = outIndex + 1
+    loop
+done
+
+set to BinaryView for value, destination
+    __formatZero = 0
+    __formatOne = 1
+    __formatEight = 8
+    __formatAsciiZero = 48
+    __formatAsciiB = 98
+    wide __
+    normalized __
+    set call memory.__ResizeZero for wide, __formatEight
+    index = 0
+    do while index < 8
+        get call __ByteAtZero for value, index to byte
+        set call memory.__WriteByte for wide, index, byte
+        index = index + 1
+    loop
+    set call __NormalizeUnsigned for wide, normalized
+    get call __EffectiveUnsignedLength for normalized to length
+    outSize = length * 8
+    outSize = outSize + 2
+    set call memory.__ResizeZero for destination, outSize
+    set call memory.__WriteByte for destination, __formatZero, __formatAsciiZero
+    set call memory.__WriteByte for destination, __formatOne, __formatAsciiB
+    outIndex = 2
+    remaining = length
+    do while remaining > 0
+        remaining = remaining - 1
+        get call __ByteAtZero for normalized, remaining to byte
+        mask = 128
+        do while mask > 0
+            bit = (byte / mask) % 2
+            ascii = bit + 48
+            set call memory.__WriteByte for destination, outIndex, ascii
+            outIndex = outIndex + 1
+            mask = mask / 2
+        loop
+    loop
+done

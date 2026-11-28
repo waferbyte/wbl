@@ -1,0 +1,444 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+__vectorHeaderSize = 24
+__vectorCountOffset = 0
+__vectorCapacityOffset = 8
+__vectorElementSizeOffset = 16
+__vectorZero = 0
+__vectorOne = 1
+__vectorInitialCapacity = 4
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+get from __WriteByte for value, offset, byte to updatedValue
+    get call memory.__WithByte for value, offset, byte to updatedValue
+done
+
+get from __ReadWord for value, offset to result
+    . Existing checked word primitive preserves the little-endian header.
+    get call memory.__ReadWordRaw for value, offset to result
+done
+
+get from __WriteWord for value, offset, word to updatedValue
+    get call memory.__WithWordRaw for value, offset, word to updatedValue
+done
+
+get from __DataOffset for index, elementSize to offset
+    work_get___DataOffset_zeroIndex = index - 1
+    offset = work_get___DataOffset_zeroIndex * elementSize
+    offset = offset + __vectorHeaderSize
+done
+
+get from __CopyElementInto for vector, element, elementSize, slot to updatedVector
+    __paer___CopyElementInto_zero = 0
+    __paer___CopyElementInto_vector __
+    __paer___CopyElementInto_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer___CopyElementInto_zero, vector, __paer___CopyElementInto_zero, __paer___CopyElementInto_length to __paer___CopyElementInto_vector
+    work_get___CopyElementInto_elementSizeActual = sizeOF(element)
+    if work_get___CopyElementInto_elementSizeActual > elementSize
+        fail 1
+    end if
+    get call __DataOffset for slot, elementSize to work_get___CopyElementInto_baseOffset
+    . Validate the complete element before mutation, then copy a logical span.
+    get call memory.__WithRange for element, __vectorZero, __paer___CopyElementInto_vector, work_get___CopyElementInto_baseOffset, work_get___CopyElementInto_elementSizeActual to __paer___CopyElementInto_vector
+    index = work_get___CopyElementInto_elementSizeActual
+    work_get___CopyElementInto_byte = 0
+    do while index < elementSize
+        position = work_get___CopyElementInto_baseOffset + index
+        get call __WriteByte for __paer___CopyElementInto_vector, position, work_get___CopyElementInto_byte to __paer___CopyElementInto_vector
+        index = index + 1
+    loop
+    __paer___CopyElementInto_length = sizeOF(__paer___CopyElementInto_vector)
+    get call memory.__WithRange for __paer___CopyElementInto_vector, __paer___CopyElementInto_zero, __paer___CopyElementInto_vector, __paer___CopyElementInto_zero, __paer___CopyElementInto_length to updatedVector
+done
+
+get from __CopyElementOut for vector, elementSize, slot to destination
+    __paer___CopyElementOut_zero = 0
+    __paer___CopyElementOut_destination __
+    get call __DataOffset for slot, elementSize to work_get___CopyElementOut_baseOffset
+    get call memory.__Zeroed for elementSize to __paer___CopyElementOut_destination
+    get call memory.__WithRange for vector, work_get___CopyElementOut_baseOffset, __paer___CopyElementOut_destination, __vectorZero, elementSize to __paer___CopyElementOut_destination
+    __paer___CopyElementOut_length = sizeOF(__paer___CopyElementOut_destination)
+    get call memory.__WithRange for __paer___CopyElementOut_destination, __paer___CopyElementOut_zero, __paer___CopyElementOut_destination, __paer___CopyElementOut_zero, __paer___CopyElementOut_length to destination
+done
+
+get from __EnsureCapacity for vector, requiredCount to updatedVector
+    __paer___EnsureCapacity_zero = 0
+    __paer___EnsureCapacity_vector __
+    __paer___EnsureCapacity_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer___EnsureCapacity_zero, vector, __paer___EnsureCapacity_zero, __paer___EnsureCapacity_length to __paer___EnsureCapacity_vector
+    get call __ReadWord for __paer___EnsureCapacity_vector, __vectorCapacityOffset to work_get___EnsureCapacity_capacity
+    get call __ReadWord for __paer___EnsureCapacity_vector, __vectorElementSizeOffset to work_get___EnsureCapacity_elementSize
+    if work_get___EnsureCapacity_capacity < requiredCount
+        newCapacity = work_get___EnsureCapacity_capacity
+        if newCapacity = 0
+            newCapacity = __vectorInitialCapacity
+        end if
+        do while newCapacity < requiredCount
+            newCapacity = newCapacity * 2
+        loop
+        oldSize = sizeOF(__paer___EnsureCapacity_vector)
+        newSize = newCapacity * work_get___EnsureCapacity_elementSize
+        newSize = newSize + __vectorHeaderSize
+        work_get___EnsureCapacity_scratch __
+        get call memory.__Zeroed for newSize to work_get___EnsureCapacity_scratch
+        . Both values may be fragmented. Reuse the descriptor-aware range
+        . operation rather than rediscovering each fragment for every byte.
+        get call memory.__WithRange for __paer___EnsureCapacity_vector, __vectorZero, work_get___EnsureCapacity_scratch, __vectorZero, oldSize to work_get___EnsureCapacity_scratch
+        get call __WriteWord for work_get___EnsureCapacity_scratch, __vectorCapacityOffset, newCapacity to work_get___EnsureCapacity_scratch
+        __paer___EnsureCapacity_vector = work_get___EnsureCapacity_scratch
+    end if
+    __paer___EnsureCapacity_length = sizeOF(__paer___EnsureCapacity_vector)
+    get call memory.__WithRange for __paer___EnsureCapacity_vector, __paer___EnsureCapacity_zero, __paer___EnsureCapacity_vector, __paer___EnsureCapacity_zero, __paer___EnsureCapacity_length to updatedVector
+done
+
+get from Initialize for elementSize to vector
+    __paer_Initialize_zero = 0
+    __paer_Initialize_vector __
+    if elementSize = 0
+        fail 1
+    end if
+    initialSize = elementSize * __vectorInitialCapacity
+    initialSize = initialSize + __vectorHeaderSize
+    get call memory.__Zeroed for initialSize to __paer_Initialize_vector
+    get call __WriteWord for __paer_Initialize_vector, __vectorCountOffset, __vectorZero to __paer_Initialize_vector
+    get call __WriteWord for __paer_Initialize_vector, __vectorCapacityOffset, __vectorInitialCapacity to __paer_Initialize_vector
+    get call __WriteWord for __paer_Initialize_vector, __vectorElementSizeOffset, elementSize to __paer_Initialize_vector
+    __paer_Initialize_length = sizeOF(__paer_Initialize_vector)
+    get call memory.__WithRange for __paer_Initialize_vector, __paer_Initialize_zero, __paer_Initialize_vector, __paer_Initialize_zero, __paer_Initialize_length to vector
+done
+
+get from Count for vector to count
+    get call __ReadWord for vector, __vectorCountOffset to count
+done
+
+get from Append for vector, element to updatedVector
+    __paer_Append_zero = 0
+    __paer_Append_vector __
+    __paer_Append_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_Append_zero, vector, __paer_Append_zero, __paer_Append_length to __paer_Append_vector
+    get call __ReadWord for __paer_Append_vector, __vectorCountOffset to work_get_Append_count
+    get call __ReadWord for __paer_Append_vector, __vectorElementSizeOffset to work_get_Append_elementSize
+    work_get_Append_elementSizeActual = sizeOF(element)
+    if work_get_Append_elementSizeActual > work_get_Append_elementSize
+        fail 1
+    end if
+    required = work_get_Append_count + 1
+    . Most appends fit. Avoid the growth helper's repeated size/header reads;
+    . the existing checked element copy and count publication are unchanged.
+    get call __ReadWord for __paer_Append_vector, __vectorCapacityOffset to work_get_Append_capacity
+    if work_get_Append_capacity < required
+        get call __EnsureCapacity for __paer_Append_vector, required to __paer_Append_vector
+    end if
+    get call __CopyElementInto for __paer_Append_vector, element, work_get_Append_elementSize, required to __paer_Append_vector
+    get call __WriteWord for __paer_Append_vector, __vectorCountOffset, required to __paer_Append_vector
+    __paer_Append_length = sizeOF(__paer_Append_vector)
+    get call memory.__WithRange for __paer_Append_vector, __paer_Append_zero, __paer_Append_vector, __paer_Append_zero, __paer_Append_length to updatedVector
+done
+
+get from Get for vector, index to destination
+    __paer_Get_zero = 0
+    __paer_Get_destination __
+    get call __ReadWord for vector, __vectorCountOffset to work_get_Get_count
+    get call __ReadWord for vector, __vectorElementSizeOffset to work_get_Get_elementSize
+    if index < 1
+        fail 1
+    end if
+    if index > work_get_Get_count
+        fail 1
+    end if
+    get call __CopyElementOut for vector, work_get_Get_elementSize, index to __paer_Get_destination
+    __paer_Get_length = sizeOF(__paer_Get_destination)
+    get call memory.__WithRange for __paer_Get_destination, __paer_Get_zero, __paer_Get_destination, __paer_Get_zero, __paer_Get_length to destination
+done
+
+get from Set for vector, index, element to updatedVector
+    __paer_Set_zero = 0
+    __paer_Set_vector __
+    __paer_Set_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_Set_zero, vector, __paer_Set_zero, __paer_Set_length to __paer_Set_vector
+    get call __ReadWord for __paer_Set_vector, __vectorCountOffset to work_get_Set_count
+    get call __ReadWord for __paer_Set_vector, __vectorElementSizeOffset to work_get_Set_elementSize
+    work_get_Set_elementSizeActual = sizeOF(element)
+    if index < 1
+        fail 1
+    end if
+    if index > work_get_Set_count
+        fail 1
+    end if
+    if work_get_Set_elementSizeActual > work_get_Set_elementSize
+        fail 1
+    end if
+    get call __CopyElementInto for __paer_Set_vector, element, work_get_Set_elementSize, index to __paer_Set_vector
+    __paer_Set_length = sizeOF(__paer_Set_vector)
+    get call memory.__WithRange for __paer_Set_vector, __paer_Set_zero, __paer_Set_vector, __paer_Set_zero, __paer_Set_length to updatedVector
+done
+
+get from Insert for vector, index, element to updatedVector
+    __paer_Insert_zero = 0
+    __paer_Insert_vector __
+    __paer_Insert_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_Insert_zero, vector, __paer_Insert_zero, __paer_Insert_length to __paer_Insert_vector
+    get call __ReadWord for __paer_Insert_vector, __vectorCountOffset to work_get_Insert_count
+    get call __ReadWord for __paer_Insert_vector, __vectorElementSizeOffset to work_get_Insert_elementSize
+    work_get_Insert_elementSizeActual = sizeOF(element)
+    if index < 1
+        fail 1
+    end if
+    lastInsert = work_get_Insert_count + 1
+    if index > lastInsert
+        fail 1
+    end if
+    if work_get_Insert_elementSizeActual > work_get_Insert_elementSize
+        fail 1
+    end if
+    get call __EnsureCapacity for __paer_Insert_vector, lastInsert to __paer_Insert_vector
+    work_get_Insert_moveSlot = work_get_Insert_count
+    do while work_get_Insert_moveSlot >= index
+        get call __DataOffset for work_get_Insert_moveSlot, work_get_Insert_elementSize to work_get_Insert_fromOffset
+        work_get_Insert_toOffset = work_get_Insert_fromOffset + work_get_Insert_elementSize
+        work_get_Insert_byteIndex = work_get_Insert_elementSize - 1
+        do while work_get_Insert_byteIndex >= 0
+            work_get_Insert_fromPosition = work_get_Insert_fromOffset + work_get_Insert_byteIndex
+            work_get_Insert_toPosition = work_get_Insert_toOffset + work_get_Insert_byteIndex
+            get call __ByteAt for __paer_Insert_vector, work_get_Insert_fromPosition to work_get_Insert_byte
+            get call __WriteByte for __paer_Insert_vector, work_get_Insert_toPosition, work_get_Insert_byte to __paer_Insert_vector
+            work_get_Insert_byteIndex = work_get_Insert_byteIndex - 1
+        loop
+        work_get_Insert_moveSlot = work_get_Insert_moveSlot - 1
+    loop
+    get call __CopyElementInto for __paer_Insert_vector, element, work_get_Insert_elementSize, index to __paer_Insert_vector
+    get call __WriteWord for __paer_Insert_vector, __vectorCountOffset, lastInsert to __paer_Insert_vector
+    __paer_Insert_length = sizeOF(__paer_Insert_vector)
+    get call memory.__WithRange for __paer_Insert_vector, __paer_Insert_zero, __paer_Insert_vector, __paer_Insert_zero, __paer_Insert_length to updatedVector
+done
+
+get from Remove for vector, index to updatedVector, destination
+    __paer_Remove_zero = 0
+    __paer_Remove_vector __
+    __paer_Remove_destination __
+    __paer_Remove_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_Remove_zero, vector, __paer_Remove_zero, __paer_Remove_length to __paer_Remove_vector
+    get call __ReadWord for __paer_Remove_vector, __vectorCountOffset to work_get_Remove_count
+    get call __ReadWord for __paer_Remove_vector, __vectorElementSizeOffset to work_get_Remove_elementSize
+    if index < 1
+        fail 1
+    end if
+    if index > work_get_Remove_count
+        fail 1
+    end if
+    get call __CopyElementOut for __paer_Remove_vector, work_get_Remove_elementSize, index to __paer_Remove_destination
+    work_get_Remove_moveSlot = index + 1
+    do while work_get_Remove_moveSlot <= work_get_Remove_count
+        get call __DataOffset for work_get_Remove_moveSlot, work_get_Remove_elementSize to work_get_Remove_fromOffset
+        work_get_Remove_toOffset = work_get_Remove_fromOffset - work_get_Remove_elementSize
+        work_get_Remove_byteIndex = 0
+        do while work_get_Remove_byteIndex < work_get_Remove_elementSize
+            work_get_Remove_fromPosition = work_get_Remove_fromOffset + work_get_Remove_byteIndex
+            work_get_Remove_toPosition = work_get_Remove_toOffset + work_get_Remove_byteIndex
+            get call __ByteAt for __paer_Remove_vector, work_get_Remove_fromPosition to work_get_Remove_byte
+            get call __WriteByte for __paer_Remove_vector, work_get_Remove_toPosition, work_get_Remove_byte to __paer_Remove_vector
+            work_get_Remove_byteIndex = work_get_Remove_byteIndex + 1
+        loop
+        work_get_Remove_moveSlot = work_get_Remove_moveSlot + 1
+    loop
+    tailSlot = work_get_Remove_count
+    get call __DataOffset for tailSlot, work_get_Remove_elementSize to tailOffset
+    work_get_Remove_byteIndex = 0
+    do while work_get_Remove_byteIndex < work_get_Remove_elementSize
+        tailPosition = tailOffset + work_get_Remove_byteIndex
+        get call __WriteByte for __paer_Remove_vector, tailPosition, __vectorZero to __paer_Remove_vector
+        work_get_Remove_byteIndex = work_get_Remove_byteIndex + 1
+    loop
+    newCount = work_get_Remove_count - 1
+    get call __WriteWord for __paer_Remove_vector, __vectorCountOffset, newCount to __paer_Remove_vector
+    __paer_Remove_length = sizeOF(__paer_Remove_vector)
+    get call memory.__WithRange for __paer_Remove_vector, __paer_Remove_zero, __paer_Remove_vector, __paer_Remove_zero, __paer_Remove_length to updatedVector
+    __paer_Remove_length = sizeOF(__paer_Remove_destination)
+    get call memory.__WithRange for __paer_Remove_destination, __paer_Remove_zero, __paer_Remove_destination, __paer_Remove_zero, __paer_Remove_length to destination
+done
+
+get from Clear for vector to updatedVector
+    __paer_Clear_zero = 0
+    __paer_Clear_vector __
+    __paer_Clear_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_Clear_zero, vector, __paer_Clear_zero, __paer_Clear_length to __paer_Clear_vector
+    get call __WriteWord for __paer_Clear_vector, __vectorCountOffset, __vectorZero to __paer_Clear_vector
+    __paer_Clear_length = sizeOF(__paer_Clear_vector)
+    get call memory.__WithRange for __paer_Clear_vector, __paer_Clear_zero, __paer_Clear_vector, __paer_Clear_zero, __paer_Clear_length to updatedVector
+done
+
+. Checked bulk profile: complete backing <=8MiB, including the private header.
+. No logical range is assumed to be physically contiguous.
+__vectorBulkLimit = 8388608
+
+get from __BulkShape for vector to count, capacity, elementSize, valid
+    valid = 0
+    work_get___BulkShape_length = sizeOF(vector)
+    if work_get___BulkShape_length < __vectorHeaderSize or work_get___BulkShape_length > __vectorBulkLimit
+        fail 1
+    end if
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorCapacityOffset to capacity
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    if count < 0 or capacity < 4 or elementSize < 1
+        fail 1
+    end if
+    if count > capacity or elementSize > __vectorBulkLimit
+        fail 1
+    end if
+    work_get___BulkShape_maximum = (__vectorBulkLimit - __vectorHeaderSize) / elementSize
+    if capacity > work_get___BulkShape_maximum
+        fail 1
+    end if
+    expected = capacity * elementSize + __vectorHeaderSize
+    if work_get___BulkShape_length ! expected
+        fail 1
+    end if
+    valid = 1
+done
+
+get from __BulkRange for vector, start, amount to offset, extent, elementSize, valid
+    valid = 0
+    if sizeOF(start) ! 8 or sizeOF(amount) ! 8
+        fail 1
+    end if
+    get call __BulkShape for vector to work_get___BulkRange_count, work_get___BulkRange_capacity, elementSize, shapeValid
+    if shapeValid ! 1
+        fail 1
+    end if
+    if start < 1 or amount < 0
+        fail 1
+    end if
+    work_get___BulkRange_zeroIndex = start - 1
+    if work_get___BulkRange_zeroIndex > work_get___BulkRange_count
+        fail 1
+    end if
+    remaining = work_get___BulkRange_count - work_get___BulkRange_zeroIndex
+    if amount > remaining
+        fail 1
+    end if
+    offset = work_get___BulkRange_zeroIndex * elementSize + __vectorHeaderSize
+    extent = amount * elementSize
+    valid = 1
+done
+
+get from __RepeatSpan for vector, offset, extent, elementSize, element to updatedVector
+    __paer___RepeatSpan_zero = 0
+    __paer___RepeatSpan_vector __
+    __paer___RepeatSpan_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer___RepeatSpan_zero, vector, __paer___RepeatSpan_zero, __paer___RepeatSpan_length to __paer___RepeatSpan_vector
+    actual = sizeOF(element)
+    if actual > elementSize
+        fail 1
+    end if
+    if extent > 0
+        seed __
+        get call memory.__Zeroed for elementSize to seed
+        get call memory.__WithRange for element, __vectorZero, seed, __vectorZero, actual to seed
+        get call memory.__WithRange for seed, __vectorZero, __paer___RepeatSpan_vector, offset, elementSize to __paer___RepeatSpan_vector
+        filled = elementSize
+        do while filled < extent
+            amount = extent - filled
+            if amount > filled
+                amount = filled
+            end if
+            destinationOffset = offset + filled
+            get call memory.__WithRange for __paer___RepeatSpan_vector, offset, __paer___RepeatSpan_vector, destinationOffset, amount to __paer___RepeatSpan_vector
+            filled = filled + amount
+        loop
+    end if
+    __paer___RepeatSpan_length = sizeOF(__paer___RepeatSpan_vector)
+    get call memory.__WithRange for __paer___RepeatSpan_vector, __paer___RepeatSpan_zero, __paer___RepeatSpan_vector, __paer___RepeatSpan_zero, __paer___RepeatSpan_length to updatedVector
+done
+
+get from InitializeRepeated for elementSize, count, element to vector
+    __paer_InitializeRepeated_zero = 0
+    __paer_InitializeRepeated_vector __
+    if sizeOF(elementSize) ! 8 or sizeOF(count) ! 8
+        fail 1
+    end if
+    if elementSize < 1 or elementSize > __vectorBulkLimit or count < 0
+        fail 1
+    end if
+    work_get_InitializeRepeated_maximum = (__vectorBulkLimit - __vectorHeaderSize) / elementSize
+    if count > work_get_InitializeRepeated_maximum or work_get_InitializeRepeated_maximum < 4 or sizeOF(element) > elementSize
+        fail 1
+    end if
+    work_get_InitializeRepeated_capacity = 4
+    do while work_get_InitializeRepeated_capacity < count
+        work_get_InitializeRepeated_capacity = work_get_InitializeRepeated_capacity * 2
+    loop
+    if work_get_InitializeRepeated_capacity > work_get_InitializeRepeated_maximum
+        fail 1
+    end if
+    work_get_InitializeRepeated_length = work_get_InitializeRepeated_capacity * elementSize + __vectorHeaderSize
+    work_get_InitializeRepeated_scratch __
+    get call memory.__Zeroed for work_get_InitializeRepeated_length to work_get_InitializeRepeated_scratch
+    get call __WriteWord for work_get_InitializeRepeated_scratch, __vectorCountOffset, count to work_get_InitializeRepeated_scratch
+    get call __WriteWord for work_get_InitializeRepeated_scratch, __vectorCapacityOffset, work_get_InitializeRepeated_capacity to work_get_InitializeRepeated_scratch
+    get call __WriteWord for work_get_InitializeRepeated_scratch, __vectorElementSizeOffset, elementSize to work_get_InitializeRepeated_scratch
+    work_get_InitializeRepeated_extent = count * elementSize
+    get call __RepeatSpan for work_get_InitializeRepeated_scratch, __vectorHeaderSize, work_get_InitializeRepeated_extent, elementSize, element to work_get_InitializeRepeated_scratch
+    __paer_InitializeRepeated_vector = work_get_InitializeRepeated_scratch
+    __paer_InitializeRepeated_length = sizeOF(__paer_InitializeRepeated_vector)
+    get call memory.__WithRange for __paer_InitializeRepeated_vector, __paer_InitializeRepeated_zero, __paer_InitializeRepeated_vector, __paer_InitializeRepeated_zero, __paer_InitializeRepeated_length to vector
+done
+
+get from FillRange for vector, start, count, element to updatedVector
+    __paer_FillRange_zero = 0
+    __paer_FillRange_vector __
+    __paer_FillRange_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_FillRange_zero, vector, __paer_FillRange_zero, __paer_FillRange_length to __paer_FillRange_vector
+    get call __BulkRange for __paer_FillRange_vector, start, count to work_get_FillRange_offset, work_get_FillRange_extent, work_get_FillRange_elementSize, work_get_FillRange_valid
+    if work_get_FillRange_valid ! 1
+        fail 1
+    end if
+    if sizeOF(element) > work_get_FillRange_elementSize
+        fail 1
+    end if
+    get call __RepeatSpan for __paer_FillRange_vector, work_get_FillRange_offset, work_get_FillRange_extent, work_get_FillRange_elementSize, element to __paer_FillRange_vector
+    __paer_FillRange_length = sizeOF(__paer_FillRange_vector)
+    get call memory.__WithRange for __paer_FillRange_vector, __paer_FillRange_zero, __paer_FillRange_vector, __paer_FillRange_zero, __paer_FillRange_length to updatedVector
+done
+
+get from ReadRange for vector, start, count to destination
+    __paer_ReadRange_zero = 0
+    __paer_ReadRange_destination __
+    get call __BulkRange for vector, start, count to work_get_ReadRange_offset, work_get_ReadRange_extent, work_get_ReadRange_elementSize, work_get_ReadRange_valid
+    if work_get_ReadRange_valid ! 1
+        fail 1
+    end if
+    work_get_ReadRange_scratch __
+    get call memory.__Zeroed for work_get_ReadRange_extent to work_get_ReadRange_scratch
+    get call memory.__WithRange for vector, work_get_ReadRange_offset, work_get_ReadRange_scratch, __vectorZero, work_get_ReadRange_extent to work_get_ReadRange_scratch
+    . Build first: destination may be the original vector or an existing alias.
+    get call memory.__Zeroed for work_get_ReadRange_extent to __paer_ReadRange_destination
+    get call memory.__WithRange for work_get_ReadRange_scratch, __vectorZero, __paer_ReadRange_destination, __vectorZero, work_get_ReadRange_extent to __paer_ReadRange_destination
+    __paer_ReadRange_length = sizeOF(__paer_ReadRange_destination)
+    get call memory.__WithRange for __paer_ReadRange_destination, __paer_ReadRange_zero, __paer_ReadRange_destination, __paer_ReadRange_zero, __paer_ReadRange_length to destination
+done
+
+get from WriteRange for vector, start, count, source to updatedVector
+    __paer_WriteRange_zero = 0
+    __paer_WriteRange_vector __
+    __paer_WriteRange_length = sizeOF(vector)
+    get call memory.__WithRange for vector, __paer_WriteRange_zero, vector, __paer_WriteRange_zero, __paer_WriteRange_length to __paer_WriteRange_vector
+    get call __BulkRange for __paer_WriteRange_vector, start, count to work_get_WriteRange_offset, work_get_WriteRange_extent, work_get_WriteRange_elementSize, work_get_WriteRange_valid
+    if work_get_WriteRange_valid ! 1
+        fail 1
+    end if
+    if sizeOF(source) ! work_get_WriteRange_extent
+        fail 1
+    end if
+    if work_get_WriteRange_extent > 0
+        work_get_WriteRange_scratch __
+        get call memory.__Zeroed for work_get_WriteRange_extent to work_get_WriteRange_scratch
+        get call memory.__WithRange for source, __vectorZero, work_get_WriteRange_scratch, __vectorZero, work_get_WriteRange_extent to work_get_WriteRange_scratch
+        get call memory.__WithRange for work_get_WriteRange_scratch, __vectorZero, __paer_WriteRange_vector, work_get_WriteRange_offset, work_get_WriteRange_extent to __paer_WriteRange_vector
+    end if
+    __paer_WriteRange_length = sizeOF(__paer_WriteRange_vector)
+    get call memory.__WithRange for __paer_WriteRange_vector, __paer_WriteRange_zero, __paer_WriteRange_vector, __paer_WriteRange_zero, __paer_WriteRange_length to updatedVector
+done

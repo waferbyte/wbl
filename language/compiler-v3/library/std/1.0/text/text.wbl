@@ -1,0 +1,484 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+__textZero = 0
+__textOne = 1
+__textTwo = 2
+__textThree = 3
+__textFour = 4
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    valueSize = sizeOF(value)
+    if offset < valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+get from __IsContinuation for byte to status
+    status = 0
+    if byte >= 128
+        if byte <= 191
+            status = 1
+        end if
+    end if
+done
+
+get from DecodeNext for text, byteIndex to codePoint, nextByteIndex, status
+    codePoint = 0
+    nextByteIndex = byteIndex
+    status = 0
+    length = sizeOF(text)
+    if byteIndex >= 1
+        if byteIndex <= length
+            offset = byteIndex - 1
+            get call __ByteAtZero for text, offset to first
+            if first < 128
+                codePoint = first
+                nextByteIndex = byteIndex + 1
+                status = 1
+            else
+                if first >= 194
+                    if first <= 223
+                        need = offset + 1
+                        if need < length
+                            get call __ByteAtZero for text, need to second
+                            get call __IsContinuation for second to ok2
+                            if ok2 = 1
+                                codePoint = first - 192
+                                codePoint = codePoint * 64
+                                codePoint = codePoint + second
+                                codePoint = codePoint - 128
+                                nextByteIndex = byteIndex + 2
+                                status = 1
+                            end if
+                        end if
+                    else
+                        if first >= 224
+                            if first <= 239
+                                need2 = offset + 2
+                                if need2 < length
+                                    one = offset + 1
+                                    two = offset + 2
+                                    get call __ByteAtZero for text, one to second
+                                    get call __ByteAtZero for text, two to third
+                                    get call __IsContinuation for second to ok2
+                                    get call __IsContinuation for third to ok3
+                                    if ok2 = 1
+                                        if ok3 = 1
+                                            rangeOK = 1
+                                            if first = 224
+                                                if second < 160
+                                                    rangeOK = 0
+                                                end if
+                                            end if
+                                            if first = 237
+                                                if second >= 160
+                                                    rangeOK = 0
+                                                end if
+                                            end if
+                                            if rangeOK = 1
+                                                codePoint = first - 224
+                                                codePoint = codePoint * 64
+                                                codePoint = codePoint + second
+                                                codePoint = codePoint - 128
+                                                codePoint = codePoint * 64
+                                                codePoint = codePoint + third
+                                                codePoint = codePoint - 128
+                                                nextByteIndex = byteIndex + 3
+                                                status = 1
+                                            end if
+                                        end if
+                                    end if
+                                end if
+                            else
+                                if first >= 240
+                                    if first <= 244
+                                        need3 = offset + 3
+                                        if need3 < length
+                                            one = offset + 1
+                                            two = offset + 2
+                                            three = offset + 3
+                                            get call __ByteAtZero for text, one to second
+                                            get call __ByteAtZero for text, two to third
+                                            get call __ByteAtZero for text, three to fourth
+                                            get call __IsContinuation for second to ok2
+                                            get call __IsContinuation for third to ok3
+                                            get call __IsContinuation for fourth to ok4
+                                            if ok2 = 1
+                                                if ok3 = 1
+                                                    if ok4 = 1
+                                                        rangeOK = 1
+                                                        if first = 240
+                                                            if second < 144
+                                                                rangeOK = 0
+                                                            end if
+                                                        end if
+                                                        if first = 244
+                                                            if second > 143
+                                                                rangeOK = 0
+                                                            end if
+                                                        end if
+                                                        if rangeOK = 1
+                                                            codePoint = first - 240
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + second
+                                                            codePoint = codePoint - 128
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + third
+                                                            codePoint = codePoint - 128
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + fourth
+                                                            codePoint = codePoint - 128
+                                                            nextByteIndex = byteIndex + 4
+                                                            status = 1
+                                                        end if
+                                                    end if
+                                                end if
+                                            end if
+                                        end if
+                                    end if
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+get from Validate for text to status
+    status = 1
+    index = 0
+    length = sizeOF(text)
+    do while index < length
+        get call memory.__ReadByte for text, index to first
+        if first < 128
+            index = index + 1
+        else
+            byteIndex = index + 1
+            get call DecodeNext for text, byteIndex to codePoint, nextIndex, ok
+            if ok = 0
+                status = 0
+                exit loop
+            end if
+            index = nextIndex - 1
+        end if
+    loop
+done
+
+get from CodePointCount for text to count
+    count = 0
+    index = 0
+    length = sizeOF(text)
+    do while index < length
+        get call memory.__ReadByte for text, index to first
+        if first < 128
+            count = count + 1
+            index = index + 1
+        else
+            byteIndex = index + 1
+            get call DecodeNext for text, byteIndex to codePoint, nextIndex, ok
+            if ok = 0
+                count = 0
+                exit loop
+            end if
+            count = count + 1
+            index = nextIndex - 1
+        end if
+    loop
+done
+
+get from ByteCount for text to count
+    count = sizeOF(text)
+done
+
+get from EncodeCodePoint for codePoint to utf8, status
+    __textZero = 0
+    __textOne = 1
+    __textTwo = 2
+    __textThree = 3
+    __textFour = 4
+    status = 0
+    if codePoint >= 0
+        if codePoint < 128
+            set call memory.__ResizeZero for utf8, __textOne
+            set call memory.__WriteByte for utf8, __textZero, codePoint
+            status = 1
+        else
+            if codePoint < 2048
+                set call memory.__ResizeZero for utf8, __textTwo
+                first = codePoint / 64
+                first = first + 192
+                second = codePoint % 64
+                second = second + 128
+                set call memory.__WriteByte for utf8, __textZero, first
+                set call memory.__WriteByte for utf8, __textOne, second
+                status = 1
+            else
+                if codePoint >= 55296
+                    if codePoint <= 57343
+                        set call memory.__ResizeZero for utf8, __textZero
+                    else
+                        if codePoint < 65536
+                            set call memory.__ResizeZero for utf8, __textThree
+                            first = codePoint / 4096
+                            first = first + 224
+                            rest = codePoint % 4096
+                            second = rest / 64
+                            second = second + 128
+                            third = rest % 64
+                            third = third + 128
+                            set call memory.__WriteByte for utf8, __textZero, first
+                            set call memory.__WriteByte for utf8, __textOne, second
+                            set call memory.__WriteByte for utf8, __textTwo, third
+                            status = 1
+                        else
+                            if codePoint <= 1114111
+                                set call memory.__ResizeZero for utf8, __textFour
+                                first = codePoint / 262144
+                                first = first + 240
+                                rest = codePoint % 262144
+                                second = rest / 4096
+                                second = second + 128
+                                rest = rest % 4096
+                                third = rest / 64
+                                third = third + 128
+                                fourth = rest % 64
+                                fourth = fourth + 128
+                                set call memory.__WriteByte for utf8, __textZero, first
+                                set call memory.__WriteByte for utf8, __textOne, second
+                                set call memory.__WriteByte for utf8, __textTwo, third
+                                set call memory.__WriteByte for utf8, __textThree, fourth
+                                status = 1
+                            else
+                                set call memory.__ResizeZero for utf8, __textZero
+                            end if
+                        end if
+                    end if
+                else
+                    set call memory.__ResizeZero for utf8, __textThree
+                    first = codePoint / 4096
+                    first = first + 224
+                    rest = codePoint % 4096
+                    second = rest / 64
+                    second = second + 128
+                    third = rest % 64
+                    third = third + 128
+                    set call memory.__WriteByte for utf8, __textZero, first
+                    set call memory.__WriteByte for utf8, __textOne, second
+                    set call memory.__WriteByte for utf8, __textTwo, third
+                    status = 1
+                end if
+            end if
+        end if
+    end if
+done
+
+get from Compare for left, right to result
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    limit = leftSize
+    if rightSize < limit
+        limit = rightSize
+    end if
+    result = 0
+    index = 0
+    do while index < limit
+        get call __ByteAtZero for left, index to leftByte
+        get call __ByteAtZero for right, index to rightByte
+        if leftByte < rightByte
+            result = -1
+            exit loop
+        else
+            if leftByte > rightByte
+                result = 1
+                exit loop
+            end if
+        end if
+        index = index + 1
+    loop
+    if result = 0
+        if leftSize < rightSize
+            result = -1
+        else
+            if leftSize > rightSize
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from Equal for left, right to result
+    get call Compare for left, right to comparison
+    if comparison = 0
+        result = 1
+    else
+        result = 0
+    end if
+done
+
+set to Concat for left, right, destination
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    total = leftSize + rightSize
+    set call memory.__ResizeZero for destination, total
+    index = 0
+    do while index < leftSize
+        get call __ByteAtZero for left, index to byte
+        set call memory.__WriteByte for destination, index, byte
+        index = index + 1
+    loop
+    index = 0
+    do while index < rightSize
+        get call __ByteAtZero for right, index to byte
+        outIndex = leftSize + index
+        set call memory.__WriteByte for destination, outIndex, byte
+        index = index + 1
+    loop
+done
+
+get from Search for text, pattern to byteIndex
+    textSize = sizeOF(text)
+    patternSize = sizeOF(pattern)
+    byteIndex = 0
+    if patternSize = 0
+        byteIndex = 1
+    else
+        if patternSize <= textSize
+            last = textSize - patternSize
+            outer = 0
+            do while outer <= last
+                inner = 0
+                match = 1
+                do while inner < patternSize
+                    sourceOffset = outer + inner
+                    get call __ByteAtZero for text, sourceOffset to sourceByte
+                    get call __ByteAtZero for pattern, inner to patternByte
+                    if sourceByte ! patternByte
+                        match = 0
+                        exit loop
+                    end if
+                    inner = inner + 1
+                loop
+                if match = 1
+                    byteIndex = outer + 1
+                    exit loop
+                end if
+                outer = outer + 1
+            loop
+        end if
+    end if
+done
+
+set to SliceByByte for text, startByte, byteCount, destination
+    __textZero = 0
+    length = sizeOF(text)
+    if byteCount = 0
+        set call memory.__ResizeZero for destination, __textZero
+    else
+        if startByte < 1
+            fail 1
+        else
+            endByte = startByte + byteCount
+            endByte = endByte - 1
+            if endByte > length
+                fail 1
+            else
+                destination = IN(text, startByte, byteCount, b)
+            end if
+        end if
+    end if
+done
+
+set to SliceByCodePoint for text, startIndex, count, destination
+    __textZero = 0
+    if count = 0
+        set call memory.__ResizeZero for destination, __textZero
+    else
+        if startIndex < 1
+            fail 1
+        else
+            current = 1
+            codeIndex = 1
+            length = sizeOF(text)
+            startByte = 0
+            endByte = 0
+            do while current <= length
+                if codeIndex = startIndex
+                    startByte = current
+                end if
+                get call DecodeNext for text, current to codePoint, nextIndex, ok
+                if ok = 0
+                    fail 1
+                end if
+                afterLast = startIndex + count
+                if codeIndex = afterLast
+                    endByte = current
+                    exit loop
+                end if
+                current = nextIndex
+                codeIndex = codeIndex + 1
+            loop
+            afterLast = startIndex + count
+            if codeIndex = afterLast
+                if endByte = 0
+                    endByte = current
+                end if
+            end if
+            if startByte = 0
+                fail 1
+            else
+                if endByte = 0
+                    if codeIndex < afterLast
+                        fail 1
+                    else
+                        endByte = current
+                    end if
+                end if
+                byteCount = endByte - startByte
+                set call SliceByByte for text, startByte, byteCount, destination
+            end if
+        end if
+    end if
+done
+
+get from StartsWith for text, prefix to result
+    textSize = sizeOF(text)
+    prefixSize = sizeOF(prefix)
+    result = 0
+    if prefixSize <= textSize
+        result = 1
+        index = 0
+        do while index < prefixSize
+            get call __ByteAtZero for text, index to leftByte
+            get call __ByteAtZero for prefix, index to rightByte
+            if leftByte ! rightByte
+                result = 0
+                exit loop
+            end if
+            index = index + 1
+        loop
+    end if
+done
+
+get from EndsWith for text, suffix to result
+    textSize = sizeOF(text)
+    suffixSize = sizeOF(suffix)
+    result = 0
+    if suffixSize <= textSize
+        result = 1
+        base = textSize - suffixSize
+        index = 0
+        do while index < suffixSize
+            textOffset = base + index
+            get call __ByteAtZero for text, textOffset to leftByte
+            get call __ByteAtZero for suffix, index to rightByte
+            if leftByte ! rightByte
+                result = 0
+                exit loop
+            end if
+            index = index + 1
+        loop
+    end if
+done

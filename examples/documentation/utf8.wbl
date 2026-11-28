@@ -1,0 +1,15 @@
+set to Start for
+    greeting = "नमस्ते"
+    empty = ""
+    explicitZero = "\0"
+    if sizeOF(greeting) ! 18
+        fail 11
+    end if
+    if sizeOF(empty) ! 0
+        fail 12
+    end if
+    if sizeOF(explicitZero) ! 1
+        fail 13
+    end if
+    success 0
+done

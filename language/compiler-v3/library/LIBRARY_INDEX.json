@@ -1,0 +1,439 @@
+{
+  "schema": "wbl-library-index-v1",
+  "languageVersion": "1.1",
+  "libraries": [
+    {
+      "name": "std.binary",
+      "version": "2.0",
+      "path": "std/2.0/binary/binary.wbl",
+      "sha256": "0d289afa966dd4029aa9de2e6b4c91e9715f82404bb7f8a4eea12ddaaf06f83b",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "Copy",
+        "Fill",
+        "Compare",
+        "Equal",
+        "Search",
+        "Reverse"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.numeric.signed",
+      "version": "1.0",
+      "path": "std/1.0/numeric/signed.wbl",
+      "sha256": "e1cb5e014e47e44a9550a8fba74f94b2e31f7bf641ffbb86af19e5eb2a8d6668",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Divide",
+        "Modulo",
+        "Compare",
+        "Abs",
+        "Min",
+        "Max"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.numeric.unsigned",
+      "version": "1.0",
+      "path": "std/1.0/numeric/unsigned.wbl",
+      "sha256": "f6e2a1d268486058b5f835a91cd7f4f8b2869d8ce052a0a8e7fb80e2c24a952f",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Divide",
+        "Modulo",
+        "Compare",
+        "ShiftLeft",
+        "ShiftRight"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.numeric.checked",
+      "version": "1.0",
+      "path": "std/1.0/numeric/checked.wbl",
+      "sha256": "4969a581dc026440ac003a141aacdfd37be40c85e13e1bcaf9256bb25b3f36d4",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Divide"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.numeric.saturating",
+      "version": "1.0",
+      "path": "std/1.0/numeric/saturating.wbl",
+      "sha256": "42f60f99d731a57a56e034e8ceaa00a5b1f3b01262eaee7e1f62d83776930806",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "AddSigned",
+        "SubtractSigned",
+        "MultiplySigned",
+        "AddUnsigned",
+        "SubtractUnsigned",
+        "MultiplyUnsigned"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.numeric.wide",
+      "version": "2.0",
+      "path": "std/2.0/numeric/wide.wbl",
+      "sha256": "31168a77994e5aaabd3157bfafe15284b3b0859c542a1c4137e76f034a1c437d",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "CompareUnsigned",
+        "AddUnsigned",
+        "SubtractUnsigned",
+        "MultiplyUnsigned",
+        "DivideUnsigned",
+        "ModuloUnsigned",
+        "ShiftLeftUnsigned",
+        "ShiftRightUnsigned",
+        "CompareSigned",
+        "AddSigned",
+        "SubtractSigned",
+        "MultiplySigned",
+        "DivideSigned",
+        "ModuloSigned"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.text",
+      "version": "2.0",
+      "path": "std/2.0/text/text.wbl",
+      "sha256": "53e108e74e0cbe103156ed8c8d61631af9312271ac157b1827b1c0877111dff0",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "Validate",
+        "CodePointCount",
+        "ByteCount",
+        "DecodeNext",
+        "EncodeCodePoint",
+        "Compare",
+        "Equal",
+        "Concat",
+        "Search",
+        "SliceByCodePoint",
+        "SliceByByte",
+        "StartsWith",
+        "EndsWith"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.collection.vector",
+      "version": "2.0",
+      "path": "std/2.0/collection/vector.wbl",
+      "sha256": "11ebff378694897394624c27f7629fe2938ac1772ed140015b8ebe5d9f0a912e",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "Initialize",
+        "Count",
+        "Append",
+        "Get",
+        "Set",
+        "Insert",
+        "Remove",
+        "Clear",
+        "InitializeRepeated",
+        "FillRange",
+        "ReadRange",
+        "WriteRange"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.collection.map",
+      "version": "2.0",
+      "path": "std/2.0/collection/map.wbl",
+      "sha256": "df0b9cfc9ff62fdcad76ce1611a4a7afa1262f95e8ef8e9f332bdecf282661e6",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "Initialize",
+        "Put",
+        "Get",
+        "Contains",
+        "Remove",
+        "Count",
+        "Clear"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.format",
+      "version": "2.0",
+      "path": "std/2.0/format/format.wbl",
+      "sha256": "4eebeb72db75caf368965bfd138a0f5646a59047b86eea73fecba34c7045867a",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.memory@2.0"
+      ],
+      "publicCalls": [
+        "SignedDecimal",
+        "UnsignedDecimal",
+        "UnsignedWideDecimal",
+        "SignedWideDecimal",
+        "WideDecimal",
+        "ParseUnsignedWideDecimal",
+        "ParseSignedWideDecimal",
+        "HexView",
+        "BinaryView"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.memory",
+      "version": "2.0",
+      "path": "std/2.0/memory/memory.wbl",
+      "sha256": "9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "Copy",
+        "Move",
+        "Zero",
+        "Compare",
+        "ReadByte",
+        "WriteByte",
+        "AlignUp",
+        "AlignDown",
+        "IsAligned"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.sync",
+      "version": "1.0",
+      "path": "std/1.0/sync/sync.wbl",
+      "sha256": "0130da68d2dca67214e1254b2adb7f5ebac59e61884efc11bec54917160a08f1",
+      "targets": [
+        "x86_64"
+      ],
+      "dependencies": [
+        "target.x86_64@1.0"
+      ],
+      "publicCalls": [
+        "AtomicCompareExchange",
+        "AtomicLoad",
+        "AtomicStore",
+        "SpinLock",
+        "SpinUnlock"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "target.x86_64",
+      "version": "1.0",
+      "path": "target/x86_64/1.0/x86_64.wbl",
+      "sha256": "6c7cebb6695ecf4d7bfcf1035c431030a9e17160947e204134ff8433d083bae9",
+      "targets": [
+        "x86_64"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "CPUID",
+        "ReadCR0",
+        "WriteCR0",
+        "ReadCR2",
+        "ReadCR3",
+        "WriteCR3",
+        "ReadCR4",
+        "ReadFlags",
+        "FreestandingEnvironment",
+        "ExecutionContextSize",
+        "ExecutionContextAlignment",
+        "CurrentExecutionContextIdentity",
+        "IsCurrentExecutionContext",
+        "TransferNoReturn",
+        "TransferNoReturnWithContext",
+        "WriteCR4",
+        "DisableInterrupts",
+        "EnableInterrupts",
+        "Halt",
+        "Pause",
+        "LoadGDT",
+        "LoadIDT",
+        "LoadTR",
+        "InvalidatePage",
+        "ReadMSR",
+        "WriteMSR",
+        "In8",
+        "In16",
+        "In32",
+        "ReadMMIO32",
+        "WriteMMIO32",
+        "Out8",
+        "Out16",
+        "Out32",
+        "ReadTSC",
+        "LoadFence",
+        "StoreFence",
+        "MemoryFence",
+        "CompareExchange64"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "platform.linux",
+      "version": "1.0",
+      "path": "platform/linux/1.0/linux.wbl",
+      "sha256": "3e1a483b207a9d6433a428eb81462cdbbfad31442cb058c2df5d84bc66a7ea20",
+      "targets": [
+        "x86_64-linux-hosted"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "ConsoleWrite",
+        "FileOpen",
+        "FileClose",
+        "FileRead",
+        "FileWrite",
+        "FileSeek",
+        "ClockTime",
+        "ArgumentCount",
+        "CompleteProcess"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "platform.uefi",
+      "version": "2.0",
+      "path": "platform/uefi/2.0/uefi.wbl",
+      "sha256": "b2a68121fbdefe50df2bee2589f614c46f33a5a58d96af57c4b10bf02a2f89e7",
+      "targets": [
+        "x86_64-uefi"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "GetImageHandle",
+        "GetSystemTable",
+        "Call",
+        "Stall",
+        "ConsoleWrite",
+        "AllocatePool",
+        "FreePool",
+        "AllocatePages",
+        "FreePages",
+        "GetMemoryMap",
+        "LocateProtocol",
+        "HandleProtocol",
+        "GetRuntimeServices",
+        "GetTime",
+        "ExitBootServices"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "platform.linux.host",
+      "version": "1.0",
+      "path": "platform/linux/1.0/host.wbl",
+      "sha256": "ddafe87bcc3af37e02f8482af84b24bd7a159f4a6b319e3688f376d442105dc8",
+      "targets": [
+        "x86_64-linux-hosted"
+      ],
+      "dependencies": [],
+      "publicCalls": [
+        "ArgumentAt",
+        "EnvironmentLookup",
+        "MonotonicTime",
+        "MonotonicResolution",
+        "ResourceClose",
+        "StandardStream",
+        "BufferCreate",
+        "BufferCapacity",
+        "BufferCopyIn",
+        "BufferCopyOut",
+        "FileOpen",
+        "FDRead",
+        "RegularFileReadAt",
+        "FDWrite",
+        "UnixSocketCreate",
+        "UnixSocketConnect",
+        "SocketConnectStatus",
+        "SendMessage",
+        "ReceiveMessage",
+        "SharedMemoryCreate",
+        "MapShared",
+        "WakeCreate",
+        "WakeSignal",
+        "WaitSetCreate",
+        "WaitSetAdd",
+        "WaitSetRemove",
+        "WaitSetWait",
+        "WaitSetEventAt"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "std.time.deadline",
+      "version": "1.0",
+      "path": "std/1.0/time/deadline.wbl",
+      "sha256": "cf52cb9fb0c2a897abbbbfa09f0176764dafbe6479dbb5c9c9d0a52d868b31d4",
+      "targets": [
+        "portable"
+      ],
+      "dependencies": [
+        "std.numeric.unsigned@1.0"
+      ],
+      "publicCalls": [
+        "DeadlineAfter",
+        "DeadlineReached",
+        "DeadlineRemaining"
+      ],
+      "license": "Apache-2.0"
+    }
+  ]
+}

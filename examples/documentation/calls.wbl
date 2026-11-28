@@ -1,0 +1,18 @@
+get from Add for firstInput, secondInput to sumResult
+    sumResult = firstInput + secondInput
+done
+set to Change for changedInput
+    changedInput = 99
+done
+set to Start for
+    get call Add for 7 + 1, 8 to result
+    if result ! 16
+        fail 21
+    end if
+    original = 7
+    set call Change for original
+    if original ! 7
+        fail 22
+    end if
+    success 0
+done

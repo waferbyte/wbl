@@ -1,0 +1,600 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+__wideZero = 0
+__wideOne = 1
+__wideTwo = 2
+__wideTen = 10
+__wideTmpA __
+__wideTmpB __
+__wideTmpC __
+__wideTmpD __
+__wideTmpE __
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    valueSize = sizeOF(value)
+    if offset < valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+set to __WriteByte for value, offset, byte
+    set call memory.__WriteByte for value, offset, byte
+done
+
+get from ValidateUnsignedWide for value to status
+    valueSize = sizeOF(value)
+    status = 1
+    if valueSize < 1
+        status = 0
+    else
+        if valueSize > 1
+            last = valueSize - 1
+            get call __ByteAtZero for value, last to high
+            if high = 0
+                status = 0
+            end if
+        end if
+    end if
+done
+
+get from __EffectiveUnsignedLength for value to length
+    length = sizeOF(value)
+    if length < 1
+        length = 1
+    end if
+    do while length > 1
+        highIndex = length - 1
+        get call __ByteAtZero for value, highIndex to high
+        if high ! 0
+            exit loop
+        end if
+        length = length - 1
+    loop
+done
+
+set to NormalizeUnsignedWide for value, destination
+    get call __EffectiveUnsignedLength for value to length
+    set call memory.__ResizeZero for destination, length
+    index = 0
+    do while index < length
+        get call __ByteAtZero for value, index to byte
+        set call __WriteByte for destination, index, byte
+        index = index + 1
+    loop
+done
+
+get from __IsUnsignedZero for value to isZero
+    get call __EffectiveUnsignedLength for value to length
+    get call __ByteAtZero for value, __wideZero to byte
+    if length = 1
+        if byte = 0
+            isZero = 1
+        else
+            isZero = 0
+        end if
+    else
+        isZero = 0
+    end if
+done
+
+get from CompareUnsigned for left, right to result
+    get call __EffectiveUnsignedLength for left to leftLength
+    get call __EffectiveUnsignedLength for right to rightLength
+    if leftLength > rightLength
+        result = 1
+    else
+        if leftLength < rightLength
+            result = -1
+        else
+            result = 0
+            remaining = leftLength
+            do while remaining > 0
+                remaining = remaining - 1
+                get call __ByteAtZero for left, remaining to leftByte
+                get call __ByteAtZero for right, remaining to rightByte
+                if leftByte > rightByte
+                    result = 1
+                    exit loop
+                else
+                    if leftByte < rightByte
+                        result = -1
+                        exit loop
+                    end if
+                end if
+            loop
+        end if
+    end if
+done
+
+set to AddUnsigned for left, right, destination
+    get call __EffectiveUnsignedLength for left to leftLength
+    get call __EffectiveUnsignedLength for right to rightLength
+    limit = leftLength
+    if rightLength > limit
+        limit = rightLength
+    end if
+    resultLength = limit + 1
+    set call memory.__ResizeZero for __wideTmpA, resultLength
+    carry = 0
+    index = 0
+    do while index < limit
+        get call __ByteAtZero for left, index to leftByte
+        get call __ByteAtZero for right, index to rightByte
+        total = leftByte + rightByte
+        total = total + carry
+        carry = total / 256
+        byte = total % 256
+        set call __WriteByte for __wideTmpA, index, byte
+        index = index + 1
+    loop
+    set call __WriteByte for __wideTmpA, limit, carry
+    set call NormalizeUnsignedWide for __wideTmpA, destination
+done
+
+set to SubtractUnsigned for left, right, destination
+    get call CompareUnsigned for left, right to comparison
+    if comparison < 0
+        fail 1
+    else
+        get call __EffectiveUnsignedLength for left to leftLength
+        set call memory.__ResizeZero for __wideTmpA, leftLength
+        borrow = 0
+        index = 0
+        do while index < leftLength
+            get call __ByteAtZero for left, index to leftByte
+            get call __ByteAtZero for right, index to rightByte
+            value = leftByte - borrow
+            if value < rightByte
+                value = value + 256
+                borrow = 1
+            else
+                borrow = 0
+            end if
+            byte = value - rightByte
+            set call __WriteByte for __wideTmpA, index, byte
+            index = index + 1
+        loop
+        set call NormalizeUnsignedWide for __wideTmpA, destination
+    end if
+done
+
+set to MultiplyUnsigned for left, right, destination
+    get call __IsUnsignedZero for left to leftZero
+    get call __IsUnsignedZero for right to rightZero
+    if leftZero = 1
+        set call memory.__ResizeZero for destination, __wideOne
+    else
+        if rightZero = 1
+            set call memory.__ResizeZero for destination, __wideOne
+        else
+            get call __EffectiveUnsignedLength for left to leftLength
+            get call __EffectiveUnsignedLength for right to rightLength
+            resultLength = leftLength + rightLength
+            resultLength = resultLength + 1
+            set call memory.__ResizeZero for __wideTmpA, resultLength
+            leftIndex = 0
+            do while leftIndex < leftLength
+                get call __ByteAtZero for left, leftIndex to leftByte
+                carry = 0
+                rightIndex = 0
+                do while rightIndex < rightLength
+                    outIndex = leftIndex + rightIndex
+                    get call __ByteAtZero for right, rightIndex to rightByte
+                    get call __ByteAtZero for __wideTmpA, outIndex to existing
+                    total = leftByte * rightByte
+                    total = total + existing
+                    total = total + carry
+                    byte = total % 256
+                    carry = total / 256
+                    set call __WriteByte for __wideTmpA, outIndex, byte
+                    rightIndex = rightIndex + 1
+                loop
+                outIndex = leftIndex + rightLength
+                do while carry > 0
+                    get call __ByteAtZero for __wideTmpA, outIndex to existing
+                    total = existing + carry
+                    byte = total % 256
+                    carry = total / 256
+                    set call __WriteByte for __wideTmpA, outIndex, byte
+                    outIndex = outIndex + 1
+                loop
+                leftIndex = leftIndex + 1
+            loop
+            set call NormalizeUnsignedWide for __wideTmpA, destination
+        end if
+    end if
+done
+
+get from __BitLengthUnsigned for value to bits
+    get call __EffectiveUnsignedLength for value to length
+    highIndex = length - 1
+    get call __ByteAtZero for value, highIndex to high
+    bits = highIndex * 8
+    do while high > 0
+        high = high / 2
+        bits = bits + 1
+    loop
+    if bits = 0
+        bits = 1
+    end if
+done
+
+get from __GetBitUnsigned for value, bitIndex to bit
+    byteIndex = bitIndex / 8
+    bitOffset = bitIndex % 8
+    get call __ByteAtZero for value, byteIndex to byte
+    mask = 1
+    step = 0
+    do while step < bitOffset
+        mask = mask * 2
+        step = step + 1
+    loop
+    bit = (byte / mask) % 2
+done
+
+set to __SetBitUnsigned for value, bitIndex, bit
+    byteIndex = bitIndex / 8
+    bitOffset = bitIndex % 8
+    get call __ByteAtZero for value, byteIndex to byte
+    mask = 1
+    step = 0
+    do while step < bitOffset
+        mask = mask * 2
+        step = step + 1
+    loop
+    existing = (byte / mask) % 2
+    if bit = 0
+        if existing ! 0
+            byte = byte - mask
+        end if
+    else
+        if existing = 0
+            byte = byte + mask
+        end if
+    end if
+    set call __WriteByte for value, byteIndex, byte
+done
+
+set to ShiftLeftUnsigned for value, count, destination
+    get call __IsUnsignedZero for value to isZero
+    if isZero = 1
+        set call memory.__ResizeZero for destination, __wideOne
+    else
+        get call __EffectiveUnsignedLength for value to length
+        byteShift = count / 8
+        bitShift = count % 8
+        factor = 1
+        step = 0
+        do while step < bitShift
+            factor = factor * 2
+            step = step + 1
+        loop
+        resultLength = length + byteShift
+        resultLength = resultLength + 1
+        set call memory.__ResizeZero for __wideTmpA, resultLength
+        carry = 0
+        index = 0
+        do while index < length
+            get call __ByteAtZero for value, index to byte
+            total = byte * factor
+            total = total + carry
+            outByte = total % 256
+            carry = total / 256
+            outIndex = index + byteShift
+            set call __WriteByte for __wideTmpA, outIndex, outByte
+            index = index + 1
+        loop
+        outIndex = length + byteShift
+        set call __WriteByte for __wideTmpA, outIndex, carry
+        set call NormalizeUnsignedWide for __wideTmpA, destination
+    end if
+done
+
+set to ShiftRightUnsigned for value, count, destination
+    get call __EffectiveUnsignedLength for value to length
+    byteShift = count / 8
+    if byteShift >= length
+        set call memory.__ResizeZero for destination, __wideOne
+    else
+        bitShift = count % 8
+        divisor = 1
+        step = 0
+        do while step < bitShift
+            divisor = divisor * 2
+            step = step + 1
+        loop
+        highFactor = 256 / divisor
+        resultLength = length - byteShift
+        set call memory.__ResizeZero for __wideTmpA, resultLength
+        carry = 0
+        remaining = resultLength
+        do while remaining > 0
+            remaining = remaining - 1
+            sourceIndex = remaining + byteShift
+            get call __ByteAtZero for value, sourceIndex to byte
+            outByte = byte / divisor
+            outByte = outByte + carry
+            low = byte % divisor
+            carry = low * highFactor
+            set call __WriteByte for __wideTmpA, remaining, outByte
+        loop
+        set call NormalizeUnsignedWide for __wideTmpA, destination
+    end if
+done
+
+set to __DivideUnsignedBoth for left, right, quotient, remainder
+    get call __IsUnsignedZero for right to divisorZero
+    if divisorZero = 1
+        fail 1
+    else
+        get call CompareUnsigned for left, right to comparison
+        if comparison < 0
+            set call NormalizeUnsignedWide for left, remainder
+            set call memory.__ResizeZero for quotient, __wideOne
+        else
+            get call __BitLengthUnsigned for left to bitCount
+            get call __EffectiveUnsignedLength for left to leftLength
+            set call memory.__ResizeZero for quotient, leftLength
+            set call memory.__ResizeZero for remainder, __wideOne
+            remainingBits = bitCount
+            do while remainingBits > 0
+                remainingBits = remainingBits - 1
+                set call ShiftLeftUnsigned for remainder, __wideOne, __wideTmpB
+                remainder = __wideTmpB
+                get call __GetBitUnsigned for left, remainingBits to nextBit
+                if nextBit ! 0
+                    get call __ByteAtZero for remainder, __wideZero to lowByte
+                    lowByte = lowByte + 1
+                    set call __WriteByte for remainder, __wideZero, lowByte
+                end if
+                get call CompareUnsigned for remainder, right to remainderComparison
+                if remainderComparison >= 0
+                    set call SubtractUnsigned for remainder, right, __wideTmpC
+                    remainder = __wideTmpC
+                    set call __SetBitUnsigned for quotient, remainingBits, __wideOne
+                end if
+            loop
+            normalizedQuotient __
+            normalizedRemainder __
+            set call NormalizeUnsignedWide for quotient, normalizedQuotient
+            set call NormalizeUnsignedWide for remainder, normalizedRemainder
+            quotient = normalizedQuotient
+            remainder = normalizedRemainder
+        end if
+    end if
+done
+
+set to DivideUnsigned for left, right, quotient
+    set call __DivideUnsignedBoth for left, right, quotient, __wideTmpE
+done
+
+set to ModuloUnsigned for left, right, remainder
+    set call __DivideUnsignedBoth for left, right, __wideTmpE, remainder
+done
+
+get from ValidateSignedWide for value to status
+    valueSize = sizeOF(value)
+    status = 1
+    if valueSize < 2
+        status = 0
+    else
+        get call __ByteAtZero for value, __wideZero to sign
+        if sign > 1
+            status = 0
+        else
+            magnitude __
+            set call __MagnitudeOfSigned for value, magnitude
+            get call ValidateUnsignedWide for magnitude to magnitudeOK
+            if magnitudeOK = 0
+                status = 0
+            else
+                get call __IsUnsignedZero for magnitude to magZero
+                if magZero = 1
+                    if sign = 1
+                        status = 0
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+set to __MagnitudeOfSigned for value, magnitude
+    valueSize = sizeOF(value)
+    if valueSize < 2
+        fail 1
+    else
+        magSize = valueSize - 1
+        set call memory.__ResizeZero for magnitude, magSize
+        index = 0
+        do while index < magSize
+            sourceIndex = index + 1
+            get call __ByteAtZero for value, sourceIndex to byte
+            set call __WriteByte for magnitude, index, byte
+            index = index + 1
+        loop
+        normalizedMagnitude __
+        set call NormalizeUnsignedWide for magnitude, normalizedMagnitude
+        magnitude = normalizedMagnitude
+    end if
+done
+
+set to __ApplySign for sign, magnitude, destination
+    set call NormalizeUnsignedWide for magnitude, __wideTmpD
+    get call __IsUnsignedZero for __wideTmpD to isZero
+    if isZero = 1
+        set call memory.__ResizeZero for destination, __wideTwo
+        set call __WriteByte for destination, __wideZero, __wideZero
+        set call __WriteByte for destination, __wideOne, __wideZero
+    else
+        get call __EffectiveUnsignedLength for __wideTmpD to magLength
+        totalLength = magLength + 1
+        set call memory.__ResizeZero for destination, totalLength
+        set call __WriteByte for destination, __wideZero, sign
+        index = 0
+        do while index < magLength
+            get call __ByteAtZero for __wideTmpD, index to byte
+            outIndex = index + 1
+            set call __WriteByte for destination, outIndex, byte
+            index = index + 1
+        loop
+    end if
+done
+
+set to NormalizeSignedWide for value, destination
+    get call __ByteAtZero for value, __wideZero to sign
+    if sign > 1
+        fail 1
+    else
+        set call __MagnitudeOfSigned for value, __wideTmpA
+        set call __ApplySign for sign, __wideTmpA, destination
+    end if
+done
+
+get from CompareSigned for left, right to result
+    get call __ByteAtZero for left, __wideZero to leftSign
+    get call __ByteAtZero for right, __wideZero to rightSign
+    if leftSign > 1
+        fail 1
+    else
+        if rightSign > 1
+            fail 1
+        else
+            leftMagnitude __
+            rightMagnitude __
+            set call __MagnitudeOfSigned for left, leftMagnitude
+            set call __MagnitudeOfSigned for right, rightMagnitude
+            get call __IsUnsignedZero for leftMagnitude to leftZero
+            get call __IsUnsignedZero for rightMagnitude to rightZero
+            if leftZero = 1
+                leftSign = 0
+            end if
+            if rightZero = 1
+                rightSign = 0
+            end if
+            if leftSign > rightSign
+                result = -1
+            else
+                if leftSign < rightSign
+                    result = 1
+                else
+                    get call CompareUnsigned for leftMagnitude, rightMagnitude to magnitudeComparison
+                    if leftSign = 1
+                        result = 0 - magnitudeComparison
+                    else
+                        result = magnitudeComparison
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+set to AddSigned for left, right, destination
+    get call __ByteAtZero for left, __wideZero to leftSign
+    get call __ByteAtZero for right, __wideZero to rightSign
+    if leftSign > 1
+        fail 1
+    else
+        if rightSign > 1
+            fail 1
+        else
+            leftMagnitude __
+            rightMagnitude __
+            resultMagnitude __
+            set call __MagnitudeOfSigned for left, leftMagnitude
+            set call __MagnitudeOfSigned for right, rightMagnitude
+            get call __IsUnsignedZero for leftMagnitude to leftZero
+            get call __IsUnsignedZero for rightMagnitude to rightZero
+            if leftZero = 1
+                leftSign = 0
+            end if
+            if rightZero = 1
+                rightSign = 0
+            end if
+            if leftSign = rightSign
+                set call AddUnsigned for leftMagnitude, rightMagnitude, resultMagnitude
+                set call __ApplySign for leftSign, resultMagnitude, destination
+            else
+                get call CompareUnsigned for leftMagnitude, rightMagnitude to magnitudeComparison
+                if magnitudeComparison = 0
+                    set call memory.__ResizeZero for destination, __wideTwo
+                else
+                    if magnitudeComparison > 0
+                        set call SubtractUnsigned for leftMagnitude, rightMagnitude, resultMagnitude
+                        set call __ApplySign for leftSign, resultMagnitude, destination
+                    else
+                        set call SubtractUnsigned for rightMagnitude, leftMagnitude, resultMagnitude
+                        set call __ApplySign for rightSign, resultMagnitude, destination
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+set to SubtractSigned for left, right, destination
+    get call __ByteAtZero for right, __wideZero to rightSign
+    if rightSign = 0
+        negSign = 1
+    else
+        negSign = 0
+    end if
+    rightMagnitude __
+    negatedRight __
+    set call __MagnitudeOfSigned for right, rightMagnitude
+    set call __ApplySign for negSign, rightMagnitude, negatedRight
+    set call AddSigned for left, negatedRight, destination
+done
+
+set to MultiplySigned for left, right, destination
+    get call __ByteAtZero for left, __wideZero to leftSign
+    get call __ByteAtZero for right, __wideZero to rightSign
+    if leftSign > 1
+        fail 1
+    else
+        if rightSign > 1
+            fail 1
+        else
+            leftMagnitude __
+            rightMagnitude __
+            resultMagnitude __
+            set call __MagnitudeOfSigned for left, leftMagnitude
+            set call __MagnitudeOfSigned for right, rightMagnitude
+            set call MultiplyUnsigned for leftMagnitude, rightMagnitude, resultMagnitude
+            sign = 0
+            if leftSign ! rightSign
+                sign = 1
+            end if
+            set call __ApplySign for sign, resultMagnitude, destination
+        end if
+    end if
+done
+
+set to DivideSigned for left, right, quotient
+    get call __ByteAtZero for left, __wideZero to leftSign
+    get call __ByteAtZero for right, __wideZero to rightSign
+    leftMagnitude __
+    rightMagnitude __
+    resultMagnitude __
+    set call __MagnitudeOfSigned for left, leftMagnitude
+    set call __MagnitudeOfSigned for right, rightMagnitude
+    sign = 0
+    if leftSign ! rightSign
+        sign = 1
+    end if
+    set call DivideUnsigned for leftMagnitude, rightMagnitude, resultMagnitude
+    set call __ApplySign for sign, resultMagnitude, quotient
+done
+
+set to ModuloSigned for left, right, remainder
+    get call __ByteAtZero for left, __wideZero to leftSign
+    leftMagnitude __
+    rightMagnitude __
+    resultMagnitude __
+    set call __MagnitudeOfSigned for left, leftMagnitude
+    set call __MagnitudeOfSigned for right, rightMagnitude
+    set call ModuloUnsigned for leftMagnitude, rightMagnitude, resultMagnitude
+    set call __ApplySign for leftSign, resultMagnitude, remainder
+done

@@ -1,0 +1,8 @@
+get from GetImageHandle for to handle
+done
+
+get from GetSystemTable for to table
+done
+
+get from Call for functionAddress, arguments, argumentCount to result
+done

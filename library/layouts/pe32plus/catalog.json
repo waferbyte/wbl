@@ -1,0 +1,24 @@
+{
+  "schema": "wbl-layout-catalog-v1",
+  "catalogID": "layout.pe32plus",
+  "version": "1.0",
+  "targetProfile": "pe32plus",
+  "entries": [
+    {"view": "DOS_HEADER", "path": ["e_magic"], "offset": 1, "length": 2, "unit": "b", "viewSize": 64},
+    {"view": "DOS_HEADER", "path": ["e_lfanew"], "offset": 61, "length": 4, "unit": "b", "viewSize": 64},
+    {"view": "PE_SIGNATURE", "path": ["signature"], "offset": 1, "length": 4, "unit": "b", "viewSize": 4},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["magic"], "offset": 1, "length": 2, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["addressOfEntryPoint"], "offset": 17, "length": 4, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["imageBase"], "offset": 25, "length": 8, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["sectionAlignment"], "offset": 33, "length": 4, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["fileAlignment"], "offset": 37, "length": 4, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["subsystem"], "offset": 69, "length": 2, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["relocDirectoryRVA"], "offset": 137, "length": 4, "unit": "b", "viewSize": 240},
+    {"view": "PE_OPTIONAL_HEADER64", "path": ["relocDirectorySize"], "offset": 141, "length": 4, "unit": "b", "viewSize": 240},
+    {"view": "PE_SECTION_HEADER", "path": ["name"], "offset": 1, "length": 8, "unit": "b", "viewSize": 40},
+    {"view": "PE_SECTION_HEADER", "path": ["virtualSize"], "offset": 9, "length": 4, "unit": "b", "viewSize": 40},
+    {"view": "PE_SECTION_HEADER", "path": ["virtualAddress"], "offset": 13, "length": 4, "unit": "b", "viewSize": 40},
+    {"view": "PE_BASE_RELOCATION_BLOCK", "path": ["pageRVA"], "offset": 1, "length": 4, "unit": "b", "viewSize": 8},
+    {"view": "PE_BASE_RELOCATION_BLOCK", "path": ["blockSize"], "offset": 5, "length": 4, "unit": "b", "viewSize": 8}
+  ]
+}

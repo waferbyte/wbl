@@ -1,0 +1,453 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+__mapCountOffset = 0
+__mapBucketCountOffset = 8
+__mapUsedOffset = 16
+__mapHeaderSize = 24
+__mapBucketWordSize = 8
+__mapEntryHeaderSize = 32
+__mapEntryKeyLengthOffset = 0
+__mapEntryValueLengthOffset = 8
+__mapEntryActiveOffset = 16
+__mapEntryHashOffset = 24
+__mapInitialBuckets = 16
+__mapInitialPayloadBytes = 1024
+__mapBucketEmpty = 0
+__mapBucketDeleted = 1
+__mapEntryPointerBias = 2
+__mapZero = 0
+__mapOne = 1
+__mapWordBytes = 8
+__mapFnvOffset = -3750763034362895579
+__mapFnvPrime = 1099511628211
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+set to __WriteByte for value, offset, byte
+    set call memory.__WriteByte for value, offset, byte
+done
+
+get from __ReadWord for value, offset to result
+    get call memory.__ReadWordRaw for value, offset to result
+done
+
+set to __WriteWord for value, offset, word
+    set call memory.__WriteWordRaw for value, offset, word
+done
+
+set to __TouchMap for map
+    marker = 0
+    get call __ByteAt for map, __mapZero to marker
+    set call memory.__WriteByte for map, __mapZero, marker
+done
+
+get from __EntryStart for bucketCount to offset
+    bucketBytes = bucketCount * __mapBucketWordSize
+    offset = __mapHeaderSize + bucketBytes
+done
+
+get from __BucketOffset for bucket to offset
+    offset = bucket * __mapBucketWordSize
+    offset = offset + __mapHeaderSize
+done
+
+get from __EntrySizeFor for key, value to entrySize
+    keyLength = sizeOF(key)
+    valueLength = sizeOF(value)
+    entrySize = __mapEntryHeaderSize + keyLength
+    entrySize = entrySize + valueLength
+done
+
+get from __EntrySizeAt for map, entryOffset to entrySize
+    keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    valueLengthOffset = entryOffset + __mapEntryValueLengthOffset
+    get call __ReadWord for map, keyLengthOffset to keyLength
+    get call __ReadWord for map, valueLengthOffset to valueLength
+    entrySize = __mapEntryHeaderSize + keyLength
+    entrySize = entrySize + valueLength
+done
+
+set to __InitializeSized for map, bucketCount, totalSize
+    get call __EntryStart for bucketCount to entryStart
+    if totalSize < entryStart
+        totalSize = entryStart
+    end if
+    set call memory.__ResizeZero for map, totalSize
+    set call __WriteWord for map, __mapCountOffset, __mapZero
+    set call __WriteWord for map, __mapBucketCountOffset, bucketCount
+    set call __WriteWord for map, __mapUsedOffset, entryStart
+done
+
+set to __InitializeBuckets for map, bucketCount
+    get call __EntryStart for bucketCount to entryStart
+    totalSize = entryStart + __mapInitialPayloadBytes
+    set call __InitializeSized for map, bucketCount, totalSize
+done
+
+set to __EnsureByteCapacity for map, requiredSize
+    currentSize = sizeOF(map)
+    if currentSize < requiredSize
+        newSize = currentSize
+        if newSize = 0
+            newSize = requiredSize
+        end if
+        do while newSize < requiredSize
+            newSize = newSize * 2
+        loop
+        scratch __
+        set call memory.__ResizeZero for scratch, newSize
+        set call memory.__CopyRange for map, __mapZero, scratch, __mapZero, currentSize
+        map = scratch
+    end if
+done
+
+get from __HashBytes for value to hash
+    hash = __mapFnvOffset
+    length = sizeOF(value)
+    if length = __mapWordBytes
+        index = 0
+        do while index < __mapWordBytes
+            shift = index * 8
+            shifted = value shr shift
+            byte = shifted % 256
+            if byte < 0
+                byte = byte + 256
+            end if
+            hash = hash xor byte
+            hash = hash * __mapFnvPrime
+            index = index + 1
+        loop
+    else
+        index = 0
+        do while index < length
+            get call __ByteAt for value, index to byte
+            hash = hash xor byte
+            hash = hash * __mapFnvPrime
+            index = index + 1
+        loop
+    end if
+done
+
+get from __HashEntryKey for map, entryOffset, keyLength to hash
+    hash = __mapFnvOffset
+    index = 0
+    keyOffset = entryOffset + __mapEntryHeaderSize
+    do while index < keyLength
+        position = keyOffset + index
+        get call __ByteAt for map, position to byte
+        hash = hash xor byte
+        hash = hash * __mapFnvPrime
+        index = index + 1
+    loop
+done
+
+get from __BucketIndexForHash for hash, bucketCount to bucket
+    bucket = hash % bucketCount
+    if bucket < 0
+        bucket = bucket + bucketCount
+    end if
+done
+
+get from __BucketIndex for key, bucketCount to bucket
+    get call __HashBytes for key to hash
+    get call __BucketIndexForHash for hash, bucketCount to bucket
+done
+
+get from __EntryMatches for map, entryOffset, key, keyHash to matched
+    matched = 0
+    activeOffset = entryOffset + __mapEntryActiveOffset
+    get call __ReadWord for map, activeOffset to active
+    if active = 1
+        keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+        get call __ReadWord for map, keyLengthOffset to keyLength
+        keySize = sizeOF(key)
+        if keyLength = keySize
+            hashOffset = entryOffset + __mapEntryHashOffset
+            get call __ReadWord for map, hashOffset to entryHash
+            if entryHash = keyHash
+                keyOffset = entryOffset + __mapEntryHeaderSize
+                if keyLength = __mapWordBytes
+                    get call __ReadWord for map, keyOffset to storedWord
+                    if storedWord = key
+                        matched = 1
+                    end if
+                else
+                    index = 0
+                    matched = 1
+                    do while index < keyLength
+                        storedPosition = keyOffset + index
+                        get call __ByteAt for map, storedPosition to storedByte
+                        get call __ByteAt for key, index to keyByte
+                        if storedByte ! keyByte
+                            matched = 0
+                            exit loop
+                        end if
+                        index = index + 1
+                    loop
+                end if
+            end if
+        end if
+    end if
+done
+
+get from __FindSlot for map, key, keyHash to slot, entryOffset, found
+    get call __ReadWord for map, __mapBucketCountOffset to bucketCount
+    get call __BucketIndexForHash for keyHash, bucketCount to bucket
+    firstDeleted = -1
+    probes = 0
+    slot = -1
+    entryOffset = 0
+    found = 0
+    do while probes < bucketCount
+        get call __BucketOffset for bucket to bucketOffset
+        get call __ReadWord for map, bucketOffset to bucketWord
+        if bucketWord = __mapBucketEmpty
+            if firstDeleted >= 0
+                slot = firstDeleted
+            else
+                slot = bucket
+            end if
+            exit loop
+        else
+            if bucketWord = __mapBucketDeleted
+                if firstDeleted < 0
+                    firstDeleted = bucket
+                end if
+            else
+                candidateOffset = bucketWord - __mapEntryPointerBias
+                get call __EntryMatches for map, candidateOffset, key, keyHash to matched
+                if matched = 1
+                    slot = bucket
+                    entryOffset = candidateOffset
+                    found = 1
+                    exit loop
+                end if
+            end if
+        end if
+        bucket = bucket + 1
+        if bucket >= bucketCount
+            bucket = 0
+        end if
+        probes = probes + 1
+    loop
+    if slot < 0
+        if firstDeleted >= 0
+            slot = firstDeleted
+        else
+            fail 1
+        end if
+    end if
+done
+
+get from __FindEmptyBucketForHash for map, keyHash to slot
+    get call __ReadWord for map, __mapBucketCountOffset to bucketCount
+    get call __BucketIndexForHash for keyHash, bucketCount to bucket
+    probes = 0
+    slot = -1
+    do while probes < bucketCount
+        get call __BucketOffset for bucket to bucketOffset
+        get call __ReadWord for map, bucketOffset to bucketWord
+        if bucketWord = __mapBucketEmpty
+            slot = bucket
+            exit loop
+        else
+            if bucketWord = __mapBucketDeleted
+                slot = bucket
+                exit loop
+            end if
+        end if
+        bucket = bucket + 1
+        if bucket >= bucketCount
+            bucket = 0
+        end if
+        probes = probes + 1
+    loop
+    if slot < 0
+        fail 1
+    end if
+done
+
+set to __WriteEntryAt for map, entryOffset, key, value, keyHash
+    keyLength = sizeOF(key)
+    valueLength = sizeOF(value)
+    keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    valueLengthOffset = entryOffset + __mapEntryValueLengthOffset
+    activeOffset = entryOffset + __mapEntryActiveOffset
+    hashOffset = entryOffset + __mapEntryHashOffset
+    set call __WriteWord for map, keyLengthOffset, keyLength
+    set call __WriteWord for map, valueLengthOffset, valueLength
+    set call __WriteWord for map, activeOffset, __mapOne
+    set call __WriteWord for map, hashOffset, keyHash
+    keyOffset = entryOffset + __mapEntryHeaderSize
+    set call memory.__CopyRange for key, __mapZero, map, keyOffset, keyLength
+    valueOffset = keyOffset + keyLength
+    set call memory.__CopyRange for value, __mapZero, map, valueOffset, valueLength
+done
+
+set to __AppendEntryAtSlot for map, key, value, keyHash, slot, countDelta
+    get call __ReadWord for map, __mapUsedOffset to used
+    get call __EntrySizeFor for key, value to entrySize
+    requiredSize = used + entrySize
+    set call __EnsureByteCapacity for map, requiredSize
+    set call __WriteEntryAt for map, used, key, value, keyHash
+    get call __BucketOffset for slot to bucketOffset
+    bucketWord = used + __mapEntryPointerBias
+    set call __WriteWord for map, bucketOffset, bucketWord
+    newUsed = used + entrySize
+    set call __WriteWord for map, __mapUsedOffset, newUsed
+    if countDelta ! 0
+        get call __ReadWord for map, __mapCountOffset to count
+        newCount = count + countDelta
+        set call __WriteWord for map, __mapCountOffset, newCount
+    end if
+done
+
+set to __AppendEntryFromMap for destination, sourceMap, entryOffset
+    keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+    get call __ReadWord for sourceMap, keyLengthOffset to keyLength
+    hashOffset = entryOffset + __mapEntryHashOffset
+    get call __ReadWord for sourceMap, hashOffset to keyHash
+    get call __EntrySizeAt for sourceMap, entryOffset to entrySize
+    get call __ReadWord for destination, __mapUsedOffset to used
+    requiredSize = used + entrySize
+    set call __EnsureByteCapacity for destination, requiredSize
+    set call memory.__CopyRange for sourceMap, entryOffset, destination, used, entrySize
+    get call __FindEmptyBucketForHash for destination, keyHash to slot
+    get call __BucketOffset for slot to bucketOffset
+    bucketWord = used + __mapEntryPointerBias
+    set call __WriteWord for destination, bucketOffset, bucketWord
+    newUsed = used + entrySize
+    set call __WriteWord for destination, __mapUsedOffset, newUsed
+    get call __ReadWord for destination, __mapCountOffset to count
+    count = count + 1
+    set call __WriteWord for destination, __mapCountOffset, count
+done
+
+set to __Rehash for map, newBucketCount
+    oldMap = map
+    get call __ReadWord for oldMap, __mapBucketCountOffset to oldBucketCount
+    get call __EntryStart for oldBucketCount to oldEntryStart
+    get call __ReadWord for oldMap, __mapUsedOffset to oldUsed
+    oldSize = sizeOF(oldMap)
+    get call __EntryStart for newBucketCount to newEntryStart
+    newSize = oldSize + newEntryStart
+    rebuildScratch __
+    set call __InitializeSized for rebuildScratch, newBucketCount, newSize
+    offset = oldEntryStart
+    do while offset < oldUsed
+        activeOffset = offset + __mapEntryActiveOffset
+        get call __ReadWord for oldMap, activeOffset to active
+        get call __EntrySizeAt for oldMap, offset to entrySize
+        if active = 1
+            set call __AppendEntryFromMap for rebuildScratch, oldMap, offset
+        end if
+        offset = offset + entrySize
+    loop
+    map = rebuildScratch
+done
+
+set to Initialize for map
+    set call __InitializeBuckets for map, __mapInitialBuckets
+done
+
+set to Put for map, key, value
+    get call __ReadWord for map, __mapCountOffset to count
+    get call __ReadWord for map, __mapBucketCountOffset to bucketCount
+    projected = count + 1
+    loadLeft = projected * 4
+    loadRight = bucketCount * 3
+    if loadLeft > loadRight
+        newBucketCount = bucketCount * 2
+        set call __Rehash for map, newBucketCount
+    end if
+    get call __HashBytes for key to keyHash
+    get call __FindSlot for map, key, keyHash to slot, entryOffset, found
+    if found = 1
+        activeOffset = entryOffset + __mapEntryActiveOffset
+        set call __WriteWord for map, activeOffset, __mapZero
+        set call __AppendEntryAtSlot for map, key, value, keyHash, slot, __mapZero
+    else
+        set call __AppendEntryAtSlot for map, key, value, keyHash, slot, __mapOne
+    end if
+    set call __TouchMap for map
+done
+
+set to Get for map, key, destination, found
+    get call __HashBytes for key to keyHash
+    get call __FindSlot for map, key, keyHash to slot, entryOffset, found
+    if found = 1
+        keyLengthOffset = entryOffset + __mapEntryKeyLengthOffset
+        valueLengthOffset = entryOffset + __mapEntryValueLengthOffset
+        get call __ReadWord for map, keyLengthOffset to keyLength
+        get call __ReadWord for map, valueLengthOffset to valueLength
+        valueOffset = entryOffset + __mapEntryHeaderSize
+        valueOffset = valueOffset + keyLength
+        set call memory.__ResizeZero for destination, valueLength
+        set call memory.__CopyRange for map, valueOffset, destination, __mapZero, valueLength
+    end if
+done
+
+get from Contains for map, key to found
+    get call __HashBytes for key to keyHash
+    get call __FindSlot for map, key, keyHash to slot, entryOffset, found
+done
+
+set to Remove for map, key, removed
+    get call __HashBytes for key to keyHash
+    get call __FindSlot for map, key, keyHash to slot, entryOffset, found
+    removed = 0
+    if found = 1
+        activeOffset = entryOffset + __mapEntryActiveOffset
+        set call __WriteWord for map, activeOffset, __mapZero
+        get call __BucketOffset for slot to bucketOffset
+        set call __WriteWord for map, bucketOffset, __mapBucketDeleted
+        get call __ReadWord for map, __mapCountOffset to count
+        count = count - 1
+        set call __WriteWord for map, __mapCountOffset, count
+        removed = 1
+        get call __ReadWord for map, __mapBucketCountOffset to bucketCount
+        set call __Rehash for map, bucketCount
+        set call __TouchMap for map
+    end if
+done
+
+get from Count for map to count
+    get call __ReadWord for map, __mapCountOffset to count
+done
+
+set to Clear for map
+    get call __ReadWord for map, __mapBucketCountOffset to bucketCount
+    get call __EntryStart for bucketCount to entryStart
+    index = 0
+    do while index < bucketCount
+        get call __BucketOffset for index to bucketOffset
+        set call __WriteWord for map, bucketOffset, __mapBucketEmpty
+        index = index + 1
+    loop
+    set call __WriteWord for map, __mapCountOffset, __mapZero
+    set call __WriteWord for map, __mapUsedOffset, entryStart
+    set call __TouchMap for map
+done
+
+get from __SyntheticSameHashDistinctProof for left, right to result
+    leftSize = sizeOF(left)
+    rightSize = sizeOF(right)
+    result = 0
+    if leftSize = rightSize
+        index = 0
+        result = 0
+        do while index < leftSize
+            get call __ByteAt for left, index to leftByte
+            get call __ByteAt for right, index to rightByte
+            if leftByte ! rightByte
+                result = 1
+                exit loop
+            end if
+            index = index + 1
+        loop
+    else
+        result = 1
+    end if
+done

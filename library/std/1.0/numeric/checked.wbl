@@ -1,0 +1,93 @@
+__checkedMax = 9223372036854775807
+__checkedMin = 9223372036854775808
+__checkedNegOne = -1
+
+get from Add for left, right to result, status
+    result = left + right
+    status = 1
+    if left >= 0
+        if right >= 0
+            if result < 0
+                status = 0
+            end if
+        end if
+    else
+        if right < 0
+            if result >= 0
+                status = 0
+            end if
+        end if
+    end if
+done
+
+get from Subtract for left, right to result, status
+    result = left - right
+    status = 1
+    if left >= 0
+        if right < 0
+            if result < 0
+                status = 0
+            end if
+        end if
+    else
+        if right >= 0
+            if result >= 0
+                status = 0
+            end if
+        end if
+    end if
+done
+
+get from Multiply for left, right to result, status
+    status = 1
+    if left > 0
+        if right > 0
+            limit = __checkedMax / right
+            if left > limit
+                status = 0
+            end if
+        else
+            if right < 0
+                limit = __checkedMin / left
+                if right < limit
+                    status = 0
+                end if
+            end if
+        end if
+    else
+        if left < 0
+            if right > 0
+                limit = __checkedMin / right
+                if left < limit
+                    status = 0
+                end if
+            else
+                if right < 0
+                    limit = __checkedMax / left
+                    if right < limit
+                        status = 0
+                    end if
+                end if
+            end if
+        end if
+    end if
+    result = left * right
+done
+
+get from Divide for left, right to result, status
+    status = 1
+    result = 0
+    if right = 0
+        status = 0
+    else
+        if left = __checkedMin
+            if right = __checkedNegOne
+                status = 0
+            else
+                result = left / right
+            end if
+        else
+            result = left / right
+        end if
+    end if
+done

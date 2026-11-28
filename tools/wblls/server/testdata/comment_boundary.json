@@ -1,0 +1,715 @@
+{
+  "schema": "wbl-comment-boundary-cases-v1",
+  "positive": [
+    {
+      "name": "assignment-LF-final",
+      "source": "set to Start\n    value = 1 . documented inline comment\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "assignment-LF-EOF",
+      "source": "set to Start\n    value = 1 . documented inline comment\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "assignment-CRLF-final",
+      "source": "set to Start\r\n    value = 1 . documented inline comment\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "assignment-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1 . documented inline comment\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "successive-LF-final",
+      "source": "set to Start\n    value = 1 . first\n    other = 2 . second\n    success 0 . third\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    other = 2\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "successive-LF-EOF",
+      "source": "set to Start\n    value = 1 . first\n    other = 2 . second\n    success 0 . third\ndone",
+      "canonical": "set to Start\n    value = 1\n    other = 2\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "successive-CRLF-final",
+      "source": "set to Start\r\n    value = 1 . first\r\n    other = 2 . second\r\n    success 0 . third\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    other = 2\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "successive-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1 . first\r\n    other = 2 . second\r\n    success 0 . third\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    other = 2\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "get-call-LF-final",
+      "source": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed . get call\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone\n",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "get-call-LF-EOF",
+      "source": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed . get call\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "get-call-CRLF-final",
+      "source": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed . get call\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "get-call-CRLF-EOF",
+      "source": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed . get call\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "set-call-LF-final",
+      "source": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    set call Initialize . set call\n    success 0\ndone\n",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    set call Initialize\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "set-call-LF-EOF",
+      "source": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    set call Initialize . set call\n    success 0\ndone",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    set call Initialize\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "set-call-CRLF-final",
+      "source": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    set call Initialize . set call\r\n    success 0\r\ndone\r\n",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    set call Initialize\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "set-call-CRLF-EOF",
+      "source": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    set call Initialize . set call\r\n    success 0\r\ndone",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    set call Initialize\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "conditional-LF-final",
+      "source": "set to Start\n    value = 1\n    if value . condition\n        value = 2\n    else . alternate\n        fail 42\n    end if . condition end\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    if value\n        value = 2\n    else\n        fail 42\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "conditional-LF-EOF",
+      "source": "set to Start\n    value = 1\n    if value . condition\n        value = 2\n    else . alternate\n        fail 42\n    end if . condition end\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    if value\n        value = 2\n    else\n        fail 42\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "conditional-CRLF-final",
+      "source": "set to Start\r\n    value = 1\r\n    if value . condition\r\n        value = 2\r\n    else . alternate\r\n        fail 42\r\n    end if . condition end\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    if value\r\n        value = 2\r\n    else\r\n        fail 42\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "conditional-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1\r\n    if value . condition\r\n        value = 2\r\n    else . alternate\r\n        fail 42\r\n    end if . condition end\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    if value\r\n        value = 2\r\n    else\r\n        fail 42\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "before-done-LF-final",
+      "source": "set to Start\n    success 0 . before done\ndone\n",
+      "canonical": "set to Start\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "before-done-LF-EOF",
+      "source": "set to Start\n    success 0 . before done\ndone",
+      "canonical": "set to Start\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "before-done-CRLF-final",
+      "source": "set to Start\r\n    success 0 . before done\r\ndone\r\n",
+      "canonical": "set to Start\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "before-done-CRLF-EOF",
+      "source": "set to Start\r\n    success 0 . before done\r\ndone",
+      "canonical": "set to Start\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "full-line-LF-final",
+      "source": ". before function\nset to Start\n    value = 1\n . between statements\n    success 0\ndone\n. after function\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "full-line-LF-EOF",
+      "source": ". before function\nset to Start\n    value = 1\n . between statements\n    success 0\ndone\n. after function",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "full-line-CRLF-final",
+      "source": ". before function\r\nset to Start\r\n    value = 1\r\n . between statements\r\n    success 0\r\ndone\r\n. after function\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "full-line-CRLF-EOF",
+      "source": ". before function\r\nset to Start\r\n    value = 1\r\n . between statements\r\n    success 0\r\ndone\r\n. after function",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "blank-lines-LF-final",
+      "source": "set to Start\n\n\n    value = 1 . inline\n\n\n    success 0\n\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "blank-lines-LF-EOF",
+      "source": "set to Start\n\n\n    value = 1 . inline\n\n\n    success 0\n\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "blank-lines-CRLF-final",
+      "source": "set to Start\r\n\r\n\r\n    value = 1 . inline\r\n\r\n\r\n    success 0\r\n\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "blank-lines-CRLF-EOF",
+      "source": "set to Start\r\n\r\n\r\n    value = 1 . inline\r\n\r\n\r\n    success 0\r\n\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "unicode-LF-final",
+      "source": "set to Start\n    value = 1 . 日本語 😀 ~ ignored\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "unicode-LF-EOF",
+      "source": "set to Start\n    value = 1 . 日本語 😀 ~ ignored\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "unicode-CRLF-final",
+      "source": "set to Start\r\n    value = 1 . 日本語 😀 ~ ignored\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "unicode-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1 . 日本語 😀 ~ ignored\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "module-EOF-comment-LF-final",
+      "source": "set to Start\n    value = 1\n    success 0\ndone\n. tail without newline",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "module-EOF-comment-LF-EOF",
+      "source": "set to Start\n    value = 1\n    success 0\ndone\n. tail without newline",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "module-EOF-comment-CRLF-final",
+      "source": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n. tail without newline",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "module-EOF-comment-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n. tail without newline",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "indented-dot-LF-final",
+      "source": "set to Start\n    . full-line style\n    value = 1\n\t. another\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "indented-dot-LF-EOF",
+      "source": "set to Start\n    . full-line style\n    value = 1\n\t. another\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "indented-dot-CRLF-final",
+      "source": "set to Start\r\n    . full-line style\r\n    value = 1\r\n\t. another\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "indented-dot-CRLF-EOF",
+      "source": "set to Start\r\n    . full-line style\r\n    value = 1\r\n\t. another\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "tab-separated-dot-LF-final",
+      "source": "set to Start\n    value = 1\t.\tcomment\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "tab-separated-dot-LF-EOF",
+      "source": "set to Start\n    value = 1\t.\tcomment\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "tab-separated-dot-CRLF-final",
+      "source": "set to Start\r\n    value = 1\t.\tcomment\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "tab-separated-dot-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1\t.\tcomment\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "empty-inline-comment-LF-final",
+      "source": "set to Start\n    value = 1 .\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "empty-inline-comment-LF-EOF",
+      "source": "set to Start\n    value = 1 .\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "empty-inline-comment-CRLF-final",
+      "source": "set to Start\r\n    value = 1 .\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "empty-inline-comment-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1 .\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "block-LF-final",
+      "source": "set to Start\n    value = 1\n..\nignored invalid @ 0xFF ~\n..\n    success 0\ndone\n",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "block-LF-EOF",
+      "source": "set to Start\n    value = 1\n..\nignored invalid @ 0xFF ~\n..\n    success 0\ndone",
+      "canonical": "set to Start\n    value = 1\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "block-CRLF-final",
+      "source": "set to Start\r\n    value = 1\r\n..\r\nignored invalid @ 0xFF ~\r\n..\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "block-CRLF-EOF",
+      "source": "set to Start\r\n    value = 1\r\n..\r\nignored invalid @ 0xFF ~\r\n..\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    value = 1\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "explicit-continuation-LF-final",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "explicit-continuation-LF-EOF",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "explicit-continuation-CRLF-final",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "explicit-continuation-CRLF-EOF",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-full-line-LF-final",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n. comment\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-full-line-LF-EOF",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n. comment\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-full-line-CRLF-final",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n. comment\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-full-line-CRLF-EOF",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n. comment\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-indented-LF-final",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n    . comment\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-indented-LF-EOF",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n    . comment\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-indented-CRLF-final",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n    . comment\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-indented-CRLF-EOF",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n    . comment\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-block-LF-final",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n..\ncomment\n..\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-block-LF-EOF",
+      "source": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + ~\n..\ncomment\n..\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-block-CRLF-final",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n..\r\ncomment\r\n..\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-block-CRLF-EOF",
+      "source": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + ~\r\n..\r\ncomment\r\n..\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-neighbor-comments-LF-final",
+      "source": ". preceding\nset to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    . neighboring comment\n    total = first + second + ~\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0 . following\ndone\n",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-neighbor-comments-LF-EOF",
+      "source": ". preceding\nset to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    . neighboring comment\n    total = first + second + ~\n        third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0 . following\ndone",
+      "canonical": "set to Start\n    first = 1\n    second = 2\n    third = 3\n    fourth = 4\n    total = first + second + third + fourth\n    if total ! 10\n        fail 43\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-neighbor-comments-CRLF-final",
+      "source": ". preceding\r\nset to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    . neighboring comment\r\n    total = first + second + ~\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0 . following\r\ndone\r\n",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "continuation-neighbor-comments-CRLF-EOF",
+      "source": ". preceding\r\nset to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    . neighboring comment\r\n    total = first + second + ~\r\n        third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0 . following\r\ndone",
+      "canonical": "set to Start\r\n    first = 1\r\n    second = 2\r\n    third = 3\r\n    fourth = 4\r\n    total = first + second + third + fourth\r\n    if total ! 10\r\n        fail 43\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "complete-declaration-header-LF-final",
+      "source": "get from Read to result . complete header\n    result = 7\ndone\nset to Initialize . complete header\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone\n",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "complete-declaration-header-LF-EOF",
+      "source": "get from Read to result . complete header\n    result = 7\ndone\nset to Initialize . complete header\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone",
+      "canonical": "get from Read to result\n    result = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    if observed ! 7\n        fail 41\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "complete-declaration-header-CRLF-final",
+      "source": "get from Read to result . complete header\r\n    result = 7\r\ndone\r\nset to Initialize . complete header\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "complete-declaration-header-CRLF-EOF",
+      "source": "get from Read to result . complete header\r\n    result = 7\r\ndone\r\nset to Initialize . complete header\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "get from Read to result\r\n    result = 7\r\ndone\r\nset to Initialize\r\ndone\r\nset to Start\r\n    get call Read to observed\r\n    if observed ! 7\r\n        fail 41\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "parameterized-calls-LF-final",
+      "source": "get from Add for first, second to result\n    result = first + second\ndone\nset to Touch for item\ndone\nset to Start\n    first = 3\n    second = 4\n    get call Add for first, second to sum . sum\n    set call Touch for sum . method\n    if sum ! 7\n        fail 44\n    end if\n    success 0\ndone\n",
+      "canonical": "get from Add for first, second to result\n    result = first + second\ndone\nset to Touch for item\ndone\nset to Start\n    first = 3\n    second = 4\n    get call Add for first, second to sum\n    set call Touch for sum\n    if sum ! 7\n        fail 44\n    end if\n    success 0\ndone\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "parameterized-calls-LF-EOF",
+      "source": "get from Add for first, second to result\n    result = first + second\ndone\nset to Touch for item\ndone\nset to Start\n    first = 3\n    second = 4\n    get call Add for first, second to sum . sum\n    set call Touch for sum . method\n    if sum ! 7\n        fail 44\n    end if\n    success 0\ndone",
+      "canonical": "get from Add for first, second to result\n    result = first + second\ndone\nset to Touch for item\ndone\nset to Start\n    first = 3\n    second = 4\n    get call Add for first, second to sum\n    set call Touch for sum\n    if sum ! 7\n        fail 44\n    end if\n    success 0\ndone",
+      "expected_exit": 0
+    },
+    {
+      "name": "parameterized-calls-CRLF-final",
+      "source": "get from Add for first, second to result\r\n    result = first + second\r\ndone\r\nset to Touch for item\r\ndone\r\nset to Start\r\n    first = 3\r\n    second = 4\r\n    get call Add for first, second to sum . sum\r\n    set call Touch for sum . method\r\n    if sum ! 7\r\n        fail 44\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "canonical": "get from Add for first, second to result\r\n    result = first + second\r\ndone\r\nset to Touch for item\r\ndone\r\nset to Start\r\n    first = 3\r\n    second = 4\r\n    get call Add for first, second to sum\r\n    set call Touch for sum\r\n    if sum ! 7\r\n        fail 44\r\n    end if\r\n    success 0\r\ndone\r\n",
+      "expected_exit": 0
+    },
+    {
+      "name": "parameterized-calls-CRLF-EOF",
+      "source": "get from Add for first, second to result\r\n    result = first + second\r\ndone\r\nset to Touch for item\r\ndone\r\nset to Start\r\n    first = 3\r\n    second = 4\r\n    get call Add for first, second to sum . sum\r\n    set call Touch for sum . method\r\n    if sum ! 7\r\n        fail 44\r\n    end if\r\n    success 0\r\ndone",
+      "canonical": "get from Add for first, second to result\r\n    result = first + second\r\ndone\r\nset to Touch for item\r\ndone\r\nset to Start\r\n    first = 3\r\n    second = 4\r\n    get call Add for first, second to sum\r\n    set call Touch for sum\r\n    if sum ! 7\r\n        fail 44\r\n    end if\r\n    success 0\r\ndone",
+      "expected_exit": 0
+    }
+  ],
+  "negative": [
+    {
+      "name": "implicit-plus",
+      "source": "set to Start\n    value = 1 . comment\n    + 2\n    success value\ndone\n"
+    },
+    {
+      "name": "implicit-plus-CRLF",
+      "source": "set to Start\r\n    value = 1 . comment\r\n    + 2\r\n    success value\r\ndone\r\n"
+    },
+    {
+      "name": "implicit-star",
+      "source": "set to Start\n    value = 1 . comment\n    * 2\n    success 0\ndone\n"
+    },
+    {
+      "name": "implicit-star-CRLF",
+      "source": "set to Start\r\n    value = 1 . comment\r\n    * 2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "comment-tilde-not-marker",
+      "source": "set to Start\n    value = 1 . comment ~\n    + 2\n    success 0\ndone\n"
+    },
+    {
+      "name": "comment-tilde-not-marker-CRLF",
+      "source": "set to Start\r\n    value = 1 . comment ~\r\n    + 2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "missing-marker",
+      "source": "set to Start\n    value = 1 +\n    2\n    success 0\ndone\n"
+    },
+    {
+      "name": "missing-marker-CRLF",
+      "source": "set to Start\r\n    value = 1 +\r\n    2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "incomplete-before-comment",
+      "source": "set to Start\n    value = 1 + . comment\n    2\n    success 0\ndone\n"
+    },
+    {
+      "name": "incomplete-before-comment-CRLF",
+      "source": "set to Start\r\n    value = 1 + . comment\r\n    2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "tilde-before-comment",
+      "source": "set to Start\n    value = 1 + ~ . comment\n    2\n    success 0\ndone\n"
+    },
+    {
+      "name": "tilde-before-comment-CRLF",
+      "source": "set to Start\r\n    value = 1 + ~ . comment\r\n    2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "tilde-trailing-space",
+      "source": "set to Start\n    value = 1 + ~ \n    2\n    success 0\ndone\n"
+    },
+    {
+      "name": "tilde-trailing-space-CRLF",
+      "source": "set to Start\r\n    value = 1 + ~ \r\n    2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "tilde-trailing-tab",
+      "source": "set to Start\n    value = 1 + ~\t\n    2\n    success 0\ndone\n"
+    },
+    {
+      "name": "tilde-trailing-tab-CRLF",
+      "source": "set to Start\r\n    value = 1 + ~\t\r\n    2\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "tilde-EOF",
+      "source": "value = 1 + ~"
+    },
+    {
+      "name": "incomplete-marker-EOF",
+      "source": "value = 1 + ~\n"
+    },
+    {
+      "name": "incomplete-marker-EOF-CRLF",
+      "source": "value = 1 + ~\r\n"
+    },
+    {
+      "name": "trailing-expression-token",
+      "source": "set to Start\n    value = 1 extra . comment\n    success 0\ndone\n"
+    },
+    {
+      "name": "trailing-expression-token-CRLF",
+      "source": "set to Start\r\n    value = 1 extra . comment\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "unseparated-dot",
+      "source": "set to Start\n    value = 1.comment\n    success 0\ndone\n"
+    },
+    {
+      "name": "unseparated-dot-CRLF",
+      "source": "set to Start\r\n    value = 1.comment\r\n    success 0\r\ndone\r\n"
+    },
+    {
+      "name": "unclosed-block",
+      "source": "..\nunclosed\n"
+    },
+    {
+      "name": "unclosed-block-CRLF",
+      "source": "..\r\nunclosed\r\n"
+    },
+    {
+      "name": "unmatched-close",
+      "source": "set to Start\n    value = 1\n    success 0\ndone\n..\n"
+    },
+    {
+      "name": "unmatched-close-CRLF",
+      "source": "set to Start\r\n    value = 1\r\n    success 0\r\ndone\r\n..\r\n"
+    },
+    {
+      "name": "indented-block-close",
+      "source": "..\nignored\n ..\n"
+    },
+    {
+      "name": "indented-block-close-CRLF",
+      "source": "..\r\nignored\r\n ..\r\n"
+    },
+    {
+      "name": "broken-nested",
+      "source": "set to Start\n    if 1 . condition\n        value = 1 . nested\ndone\n"
+    },
+    {
+      "name": "broken-nested-CRLF",
+      "source": "set to Start\r\n    if 1 . condition\r\n        value = 1 . nested\r\ndone\r\n"
+    },
+    {
+      "name": "getter-missing-continuation",
+      "source": "get from F . comment\n to value\ndone\n"
+    },
+    {
+      "name": "getter-missing-continuation-CRLF",
+      "source": "get from F . comment\r\n to value\r\ndone\r\n"
+    },
+    {
+      "name": "getter-explicit-missing-continuation",
+      "source": "get from F for . comment\n to value\ndone\n"
+    },
+    {
+      "name": "getter-explicit-missing-continuation-CRLF",
+      "source": "get from F for . comment\r\n to value\r\ndone\r\n"
+    },
+    {
+      "name": "get-call-missing-continuation",
+      "source": "get call F . comment\n to value\n"
+    },
+    {
+      "name": "get-call-missing-continuation-CRLF",
+      "source": "get call F . comment\r\n to value\r\n"
+    },
+    {
+      "name": "get-call-explicit-missing-continuation",
+      "source": "get call F for . comment\n to value\n"
+    },
+    {
+      "name": "get-call-explicit-missing-continuation-CRLF",
+      "source": "get call F for . comment\r\n to value\r\n"
+    },
+    {
+      "name": "get-call-extra-result",
+      "source": "get call F to value extra . comment\n"
+    },
+    {
+      "name": "get-call-extra-result-CRLF",
+      "source": "get call F to value extra . comment\r\n"
+    },
+    {
+      "name": "set-call-extra-token",
+      "source": "set call F extra . comment\n"
+    },
+    {
+      "name": "set-call-extra-token-CRLF",
+      "source": "set call F extra . comment\r\n"
+    },
+    {
+      "name": "declaration-extra-token",
+      "source": "set to F value = 1 . comment\ndone\n"
+    },
+    {
+      "name": "declaration-extra-token-CRLF",
+      "source": "set to F value = 1 . comment\r\ndone\r\n"
+    },
+    {
+      "name": "bare-CR-inline-comment",
+      "source": "value = 1 . comment\rnext = 2\n"
+    },
+    {
+      "name": "bare-CR-inline-comment-CRLF",
+      "source": "value = 1 . comment\rnext = 2\r\n"
+    },
+    {
+      "name": "missing-name",
+      "source": "get call . comment\n    success 0\n"
+    },
+    {
+      "name": "missing-name-CRLF",
+      "source": "get call . comment\r\n    success 0\r\n"
+    },
+    {
+      "name": "missing-done",
+      "source": "set to Start\n    value = 1 . comment"
+    },
+    {
+      "name": "missing-done-CRLF",
+      "source": "set to Start\r\n    value = 1 . comment"
+    }
+  ]
+}

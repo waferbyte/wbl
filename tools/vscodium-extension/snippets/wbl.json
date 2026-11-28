@@ -1,0 +1,73 @@
+{
+  "If / end if": {
+    "prefix": "if",
+    "body": [
+      "if ${1:condition}",
+      "    ${0}",
+      "end if"
+    ],
+    "description": "WBL if block"
+  },
+  "If / else / end if": {
+    "prefix": "ifelse",
+    "body": [
+      "if ${1:condition}",
+      "    ${2}",
+      "else",
+      "    ${0}",
+      "end if"
+    ],
+    "description": "WBL if/else block"
+  },
+  "Do while / loop": {
+    "prefix": "dowhile",
+    "body": [
+      "do while ${1:condition}",
+      "    ${0}",
+      "loop"
+    ],
+    "description": "WBL do while loop"
+  },
+  "Get from function": {
+    "prefix": "getfrom",
+    "body": [
+      "get from ${1:Name} for ${2:input} to ${3:result}",
+      "    ${0}",
+      "done"
+    ],
+    "description": "WBL get function definition"
+  },
+  "Set to function": {
+    "prefix": "setto",
+    "body": [
+      "set to ${1:Name} for ${2:input}",
+      "    ${0}",
+      "done"
+    ],
+    "description": "WBL set function definition"
+  },
+  "Get call": {
+    "prefix": "getcall",
+    "body": "get call ${1:Callable} for ${2:input} to ${0:result}",
+    "description": "WBL get call"
+  },
+  "Set call": {
+    "prefix": "setcall",
+    "body": "set call ${1:Callable} for ${0:input}",
+    "description": "WBL set call"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": "import ${1:path/to/module.wbl} ${2:sha256} as ${3|system,internal,external|} as ${0:alias}",
+    "description": "WBL exact-hash import"
+  },
+  "Breakup": {
+    "prefix": "breakup",
+    "body": [
+      "breakup ${1:LayoutName} ${2:8b}",
+      "    ${0:field}",
+      "end breakup"
+    ],
+    "description": "WBL breakup layout declaration"
+  }
+}

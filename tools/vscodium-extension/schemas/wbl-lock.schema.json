@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Waferbyte project lock file",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "language": {
+      "type": "string"
+    },
+    "compiler": {
+      "type": "string"
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  }
+}

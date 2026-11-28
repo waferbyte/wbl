@@ -1,0 +1,55 @@
+. Bounded unsigned deadline arithmetic. No Linux calls, waits or scheduling.
+import ../numeric/unsigned.wbl f6e2a1d268486058b5f835a91cd7f4f8b2869d8ce052a0a8e7fb80e2c24a952f as system as unsigned
+
+. Capture both inputs before changing outputs, including input/result aliases.
+. Validation uses descriptor identity, not addressAT of possibly empty binaries.
+get from DeadlineAfter for nowNs, durationNs to deadlineNs, status
+    get call __ValidateAfter for nowNs, durationNs, deadlineNs, status to validation
+    if validation ! 0
+        deadlineNs = 0
+        status = validation
+    else
+        get call __ScalarWord for nowNs to start
+        get call __ScalarWord for durationNs to duration
+        maximum = 18446744073709551615
+        available = maximum - start
+        get call unsigned.Compare for duration, available to comparison
+        if comparison > 0
+            deadlineNs = 0
+            status = 65538
+        else
+            deadlineNs = start + duration
+            status = 0
+        end if
+    end if
+done
+
+. Equality is reached; core signed comparisons are not used for time words.
+get from DeadlineReached for nowNs, deadlineNs to reached
+    get call __ScalarWord for nowNs to current
+    get call __ScalarWord for deadlineNs to deadline
+    get call unsigned.Compare for current, deadline to comparison
+    reached = 0
+    if comparison >= 0
+        reached = 1
+    end if
+done
+
+. Expired/equal deadlines have zero remaining duration; never subtract underflow.
+get from DeadlineRemaining for nowNs, deadlineNs to remainingNs
+    get call __ScalarWord for nowNs to current
+    get call __ScalarWord for deadlineNs to deadline
+    get call unsigned.Compare for current, deadline to comparison
+    remainingNs = 0
+    if comparison < 0
+        remainingNs = deadline - current
+    end if
+done
+
+. Private ABI validation only. Arithmetic above stays ordinary portable WBL.
+. Oversized no-status scalar inputs fault96; short words are zero-extended safely.
+get from __ScalarWord for value to word
+done
+
+get from __ValidateAfter for now, duration, deadlineResult, statusResult to validation
+done

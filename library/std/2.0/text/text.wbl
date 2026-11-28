@@ -1,0 +1,496 @@
+import ../memory/memory.wbl 9b626bb22cf7283931518c5d8a8050aded9f60a42a932ebdcb94a29f5d86ec00 as system as memory
+
+__textZero = 0
+__textOne = 1
+__textTwo = 2
+__textThree = 3
+__textFour = 4
+
+get from __ByteAtZero for value, offset to byte
+    byte = 0
+    valueSize = sizeOF(value)
+    if offset < valueSize
+        get call memory.__ReadByte for value, offset to byte
+    end if
+done
+
+get from __IsContinuation for byte to status
+    status = 0
+    if byte >= 128
+        if byte <= 191
+            status = 1
+        end if
+    end if
+done
+
+get from DecodeNext for text, byteIndex to codePoint, nextByteIndex, status
+    codePoint = 0
+    nextByteIndex = byteIndex
+    status = 0
+    work_get_DecodeNext_length = sizeOF(text)
+    if byteIndex >= 1
+        if byteIndex <= work_get_DecodeNext_length
+            offset = byteIndex - 1
+            get call __ByteAtZero for text, offset to work_get_DecodeNext_first
+            if work_get_DecodeNext_first < 128
+                codePoint = work_get_DecodeNext_first
+                nextByteIndex = byteIndex + 1
+                status = 1
+            else
+                if work_get_DecodeNext_first >= 194
+                    if work_get_DecodeNext_first <= 223
+                        need = offset + 1
+                        if need < work_get_DecodeNext_length
+                            get call __ByteAtZero for text, need to work_get_DecodeNext_second
+                            get call __IsContinuation for work_get_DecodeNext_second to ok2
+                            if ok2 = 1
+                                codePoint = work_get_DecodeNext_first - 192
+                                codePoint = codePoint * 64
+                                codePoint = codePoint + work_get_DecodeNext_second
+                                codePoint = codePoint - 128
+                                nextByteIndex = byteIndex + 2
+                                status = 1
+                            end if
+                        end if
+                    else
+                        if work_get_DecodeNext_first >= 224
+                            if work_get_DecodeNext_first <= 239
+                                need2 = offset + 2
+                                if need2 < work_get_DecodeNext_length
+                                    one = offset + 1
+                                    two = offset + 2
+                                    get call __ByteAtZero for text, one to work_get_DecodeNext_second
+                                    get call __ByteAtZero for text, two to work_get_DecodeNext_third
+                                    get call __IsContinuation for work_get_DecodeNext_second to ok2
+                                    get call __IsContinuation for work_get_DecodeNext_third to ok3
+                                    if ok2 = 1
+                                        if ok3 = 1
+                                            rangeOK = 1
+                                            if work_get_DecodeNext_first = 224
+                                                if work_get_DecodeNext_second < 160
+                                                    rangeOK = 0
+                                                end if
+                                            end if
+                                            if work_get_DecodeNext_first = 237
+                                                if work_get_DecodeNext_second >= 160
+                                                    rangeOK = 0
+                                                end if
+                                            end if
+                                            if rangeOK = 1
+                                                codePoint = work_get_DecodeNext_first - 224
+                                                codePoint = codePoint * 64
+                                                codePoint = codePoint + work_get_DecodeNext_second
+                                                codePoint = codePoint - 128
+                                                codePoint = codePoint * 64
+                                                codePoint = codePoint + work_get_DecodeNext_third
+                                                codePoint = codePoint - 128
+                                                nextByteIndex = byteIndex + 3
+                                                status = 1
+                                            end if
+                                        end if
+                                    end if
+                                end if
+                            else
+                                if work_get_DecodeNext_first >= 240
+                                    if work_get_DecodeNext_first <= 244
+                                        need3 = offset + 3
+                                        if need3 < work_get_DecodeNext_length
+                                            one = offset + 1
+                                            two = offset + 2
+                                            three = offset + 3
+                                            get call __ByteAtZero for text, one to work_get_DecodeNext_second
+                                            get call __ByteAtZero for text, two to work_get_DecodeNext_third
+                                            get call __ByteAtZero for text, three to work_get_DecodeNext_fourth
+                                            get call __IsContinuation for work_get_DecodeNext_second to ok2
+                                            get call __IsContinuation for work_get_DecodeNext_third to ok3
+                                            get call __IsContinuation for work_get_DecodeNext_fourth to ok4
+                                            if ok2 = 1
+                                                if ok3 = 1
+                                                    if ok4 = 1
+                                                        rangeOK = 1
+                                                        if work_get_DecodeNext_first = 240
+                                                            if work_get_DecodeNext_second < 144
+                                                                rangeOK = 0
+                                                            end if
+                                                        end if
+                                                        if work_get_DecodeNext_first = 244
+                                                            if work_get_DecodeNext_second > 143
+                                                                rangeOK = 0
+                                                            end if
+                                                        end if
+                                                        if rangeOK = 1
+                                                            codePoint = work_get_DecodeNext_first - 240
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + work_get_DecodeNext_second
+                                                            codePoint = codePoint - 128
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + work_get_DecodeNext_third
+                                                            codePoint = codePoint - 128
+                                                            codePoint = codePoint * 64
+                                                            codePoint = codePoint + work_get_DecodeNext_fourth
+                                                            codePoint = codePoint - 128
+                                                            nextByteIndex = byteIndex + 4
+                                                            status = 1
+                                                        end if
+                                                    end if
+                                                end if
+                                            end if
+                                        end if
+                                    end if
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+            end if
+        end if
+    end if
+done
+
+get from Validate for text to status
+    status = 1
+    work_get_Validate_index = 0
+    work_get_Validate_length = sizeOF(text)
+    do while work_get_Validate_index < work_get_Validate_length
+        get call memory.__ReadByte for text, work_get_Validate_index to work_get_Validate_first
+        if work_get_Validate_first < 128
+            work_get_Validate_index = work_get_Validate_index + 1
+        else
+            work_get_Validate_byteIndex = work_get_Validate_index + 1
+            get call DecodeNext for text, work_get_Validate_byteIndex to work_get_Validate_codePoint, work_get_Validate_nextIndex, work_get_Validate_ok
+            if work_get_Validate_ok = 0
+                status = 0
+                exit loop
+            end if
+            work_get_Validate_index = work_get_Validate_nextIndex - 1
+        end if
+    loop
+done
+
+get from CodePointCount for text to count
+    count = 0
+    work_get_CodePointCount_index = 0
+    work_get_CodePointCount_length = sizeOF(text)
+    do while work_get_CodePointCount_index < work_get_CodePointCount_length
+        get call memory.__ReadByte for text, work_get_CodePointCount_index to work_get_CodePointCount_first
+        if work_get_CodePointCount_first < 128
+            count = count + 1
+            work_get_CodePointCount_index = work_get_CodePointCount_index + 1
+        else
+            work_get_CodePointCount_byteIndex = work_get_CodePointCount_index + 1
+            get call DecodeNext for text, work_get_CodePointCount_byteIndex to work_get_CodePointCount_codePoint, work_get_CodePointCount_nextIndex, work_get_CodePointCount_ok
+            if work_get_CodePointCount_ok = 0
+                count = 0
+                exit loop
+            end if
+            count = count + 1
+            work_get_CodePointCount_index = work_get_CodePointCount_nextIndex - 1
+        end if
+    loop
+done
+
+get from ByteCount for text to count
+    count = sizeOF(text)
+done
+
+get from EncodeCodePoint for codePoint to utf8, status
+    __textZero = 0
+    __textOne = 1
+    __textTwo = 2
+    __textThree = 3
+    __textFour = 4
+    status = 0
+    if codePoint >= 0
+        if codePoint < 128
+            get call memory.__Zeroed for __textOne to utf8
+            get call memory.__WithByte for utf8, __textZero, codePoint to utf8
+            status = 1
+        else
+            if codePoint < 2048
+                get call memory.__Zeroed for __textTwo to utf8
+                work_get_EncodeCodePoint_first = codePoint / 64
+                work_get_EncodeCodePoint_first = work_get_EncodeCodePoint_first + 192
+                work_get_EncodeCodePoint_second = codePoint % 64
+                work_get_EncodeCodePoint_second = work_get_EncodeCodePoint_second + 128
+                get call memory.__WithByte for utf8, __textZero, work_get_EncodeCodePoint_first to utf8
+                get call memory.__WithByte for utf8, __textOne, work_get_EncodeCodePoint_second to utf8
+                status = 1
+            else
+                if codePoint >= 55296
+                    if codePoint <= 57343
+                        get call memory.__Zeroed for __textZero to utf8
+                    else
+                        if codePoint < 65536
+                            get call memory.__Zeroed for __textThree to utf8
+                            work_get_EncodeCodePoint_first = codePoint / 4096
+                            work_get_EncodeCodePoint_first = work_get_EncodeCodePoint_first + 224
+                            rest = codePoint % 4096
+                            work_get_EncodeCodePoint_second = rest / 64
+                            work_get_EncodeCodePoint_second = work_get_EncodeCodePoint_second + 128
+                            work_get_EncodeCodePoint_third = rest % 64
+                            work_get_EncodeCodePoint_third = work_get_EncodeCodePoint_third + 128
+                            get call memory.__WithByte for utf8, __textZero, work_get_EncodeCodePoint_first to utf8
+                            get call memory.__WithByte for utf8, __textOne, work_get_EncodeCodePoint_second to utf8
+                            get call memory.__WithByte for utf8, __textTwo, work_get_EncodeCodePoint_third to utf8
+                            status = 1
+                        else
+                            if codePoint <= 1114111
+                                get call memory.__Zeroed for __textFour to utf8
+                                work_get_EncodeCodePoint_first = codePoint / 262144
+                                work_get_EncodeCodePoint_first = work_get_EncodeCodePoint_first + 240
+                                rest = codePoint % 262144
+                                work_get_EncodeCodePoint_second = rest / 4096
+                                work_get_EncodeCodePoint_second = work_get_EncodeCodePoint_second + 128
+                                rest = rest % 4096
+                                work_get_EncodeCodePoint_third = rest / 64
+                                work_get_EncodeCodePoint_third = work_get_EncodeCodePoint_third + 128
+                                work_get_EncodeCodePoint_fourth = rest % 64
+                                work_get_EncodeCodePoint_fourth = work_get_EncodeCodePoint_fourth + 128
+                                get call memory.__WithByte for utf8, __textZero, work_get_EncodeCodePoint_first to utf8
+                                get call memory.__WithByte for utf8, __textOne, work_get_EncodeCodePoint_second to utf8
+                                get call memory.__WithByte for utf8, __textTwo, work_get_EncodeCodePoint_third to utf8
+                                get call memory.__WithByte for utf8, __textThree, work_get_EncodeCodePoint_fourth to utf8
+                                status = 1
+                            else
+                                get call memory.__Zeroed for __textZero to utf8
+                            end if
+                        end if
+                    end if
+                else
+                    get call memory.__Zeroed for __textThree to utf8
+                    work_get_EncodeCodePoint_first = codePoint / 4096
+                    work_get_EncodeCodePoint_first = work_get_EncodeCodePoint_first + 224
+                    rest = codePoint % 4096
+                    work_get_EncodeCodePoint_second = rest / 64
+                    work_get_EncodeCodePoint_second = work_get_EncodeCodePoint_second + 128
+                    work_get_EncodeCodePoint_third = rest % 64
+                    work_get_EncodeCodePoint_third = work_get_EncodeCodePoint_third + 128
+                    get call memory.__WithByte for utf8, __textZero, work_get_EncodeCodePoint_first to utf8
+                    get call memory.__WithByte for utf8, __textOne, work_get_EncodeCodePoint_second to utf8
+                    get call memory.__WithByte for utf8, __textTwo, work_get_EncodeCodePoint_third to utf8
+                    status = 1
+                end if
+            end if
+        end if
+    end if
+done
+
+get from Compare for left, right to result
+    work_get_Compare_leftSize = sizeOF(left)
+    work_get_Compare_rightSize = sizeOF(right)
+    limit = work_get_Compare_leftSize
+    if work_get_Compare_rightSize < limit
+        limit = work_get_Compare_rightSize
+    end if
+    result = 0
+    work_get_Compare_index = 0
+    do while work_get_Compare_index < limit
+        get call __ByteAtZero for left, work_get_Compare_index to work_get_Compare_leftByte
+        get call __ByteAtZero for right, work_get_Compare_index to work_get_Compare_rightByte
+        if work_get_Compare_leftByte < work_get_Compare_rightByte
+            result = -1
+            exit loop
+        else
+            if work_get_Compare_leftByte > work_get_Compare_rightByte
+                result = 1
+                exit loop
+            end if
+        end if
+        work_get_Compare_index = work_get_Compare_index + 1
+    loop
+    if result = 0
+        if work_get_Compare_leftSize < work_get_Compare_rightSize
+            result = -1
+        else
+            if work_get_Compare_leftSize > work_get_Compare_rightSize
+                result = 1
+            end if
+        end if
+    end if
+done
+
+get from Equal for left, right to result
+    get call Compare for left, right to comparison
+    if comparison = 0
+        result = 1
+    else
+        result = 0
+    end if
+done
+
+get from Concat for left, right to destination
+    __paer_Concat_zero = 0
+    __paer_Concat_destination __
+    work_get_Concat_leftSize = sizeOF(left)
+    work_get_Concat_rightSize = sizeOF(right)
+    total = work_get_Concat_leftSize + work_get_Concat_rightSize
+    get call memory.__Zeroed for total to __paer_Concat_destination
+    work_get_Concat_index = 0
+    do while work_get_Concat_index < work_get_Concat_leftSize
+        get call __ByteAtZero for left, work_get_Concat_index to byte
+        get call memory.__WithByte for __paer_Concat_destination, work_get_Concat_index, byte to __paer_Concat_destination
+        work_get_Concat_index = work_get_Concat_index + 1
+    loop
+    work_get_Concat_index = 0
+    do while work_get_Concat_index < work_get_Concat_rightSize
+        get call __ByteAtZero for right, work_get_Concat_index to byte
+        outIndex = work_get_Concat_leftSize + work_get_Concat_index
+        get call memory.__WithByte for __paer_Concat_destination, outIndex, byte to __paer_Concat_destination
+        work_get_Concat_index = work_get_Concat_index + 1
+    loop
+    __paer_Concat_length = sizeOF(__paer_Concat_destination)
+    get call memory.__WithRange for __paer_Concat_destination, __paer_Concat_zero, __paer_Concat_destination, __paer_Concat_zero, __paer_Concat_length to destination
+done
+
+get from Search for text, pattern to byteIndex
+    work_get_Search_textSize = sizeOF(text)
+    patternSize = sizeOF(pattern)
+    byteIndex = 0
+    if patternSize = 0
+        byteIndex = 1
+    else
+        if patternSize <= work_get_Search_textSize
+            last = work_get_Search_textSize - patternSize
+            outer = 0
+            do while outer <= last
+                inner = 0
+                match = 1
+                do while inner < patternSize
+                    sourceOffset = outer + inner
+                    get call __ByteAtZero for text, sourceOffset to sourceByte
+                    get call __ByteAtZero for pattern, inner to patternByte
+                    if sourceByte ! patternByte
+                        match = 0
+                        exit loop
+                    end if
+                    inner = inner + 1
+                loop
+                if match = 1
+                    byteIndex = outer + 1
+                    exit loop
+                end if
+                outer = outer + 1
+            loop
+        end if
+    end if
+done
+
+get from SliceByByte for text, startByte, byteCount to destination
+    __paer_SliceByByte_zero = 0
+    __paer_SliceByByte_destination __
+    __textZero = 0
+    work_get_SliceByByte_length = sizeOF(text)
+    if byteCount = 0
+        get call memory.__Zeroed for __textZero to __paer_SliceByByte_destination
+    else
+        if startByte < 1
+            fail 1
+        else
+            work_get_SliceByByte_endByte = startByte + byteCount
+            work_get_SliceByByte_endByte = work_get_SliceByByte_endByte - 1
+            if work_get_SliceByByte_endByte > work_get_SliceByByte_length
+                fail 1
+            else
+                __paer_SliceByByte_destination = IN(text, startByte, byteCount, b)
+            end if
+        end if
+    end if
+    __paer_SliceByByte_length = sizeOF(__paer_SliceByByte_destination)
+    get call memory.__WithRange for __paer_SliceByByte_destination, __paer_SliceByByte_zero, __paer_SliceByByte_destination, __paer_SliceByByte_zero, __paer_SliceByByte_length to destination
+done
+
+get from SliceByCodePoint for text, startIndex, count to destination
+    __paer_SliceByCodePoint_zero = 0
+    __paer_SliceByCodePoint_destination __
+    __textZero = 0
+    if count = 0
+        get call memory.__Zeroed for __textZero to __paer_SliceByCodePoint_destination
+    else
+        if startIndex < 1
+            fail 1
+        else
+            current = 1
+            codeIndex = 1
+            work_get_SliceByCodePoint_length = sizeOF(text)
+            startByte = 0
+            work_get_SliceByCodePoint_endByte = 0
+            do while current <= work_get_SliceByCodePoint_length
+                if codeIndex = startIndex
+                    startByte = current
+                end if
+                get call DecodeNext for text, current to work_get_SliceByCodePoint_codePoint, work_get_SliceByCodePoint_nextIndex, work_get_SliceByCodePoint_ok
+                if work_get_SliceByCodePoint_ok = 0
+                    fail 1
+                end if
+                afterLast = startIndex + count
+                if codeIndex = afterLast
+                    work_get_SliceByCodePoint_endByte = current
+                    exit loop
+                end if
+                current = work_get_SliceByCodePoint_nextIndex
+                codeIndex = codeIndex + 1
+            loop
+            afterLast = startIndex + count
+            if codeIndex = afterLast
+                if work_get_SliceByCodePoint_endByte = 0
+                    work_get_SliceByCodePoint_endByte = current
+                end if
+            end if
+            if startByte = 0
+                fail 1
+            else
+                if work_get_SliceByCodePoint_endByte = 0
+                    if codeIndex < afterLast
+                        fail 1
+                    else
+                        work_get_SliceByCodePoint_endByte = current
+                    end if
+                end if
+                byteCount = work_get_SliceByCodePoint_endByte - startByte
+                get call SliceByByte for text, startByte, byteCount to __paer_SliceByCodePoint_destination
+            end if
+        end if
+    end if
+    __paer_SliceByCodePoint_length = sizeOF(__paer_SliceByCodePoint_destination)
+    get call memory.__WithRange for __paer_SliceByCodePoint_destination, __paer_SliceByCodePoint_zero, __paer_SliceByCodePoint_destination, __paer_SliceByCodePoint_zero, __paer_SliceByCodePoint_length to destination
+done
+
+get from StartsWith for text, prefix to result
+    work_get_StartsWith_textSize = sizeOF(text)
+    prefixSize = sizeOF(prefix)
+    result = 0
+    if prefixSize <= work_get_StartsWith_textSize
+        result = 1
+        work_get_StartsWith_index = 0
+        do while work_get_StartsWith_index < prefixSize
+            get call __ByteAtZero for text, work_get_StartsWith_index to work_get_StartsWith_leftByte
+            get call __ByteAtZero for prefix, work_get_StartsWith_index to work_get_StartsWith_rightByte
+            if work_get_StartsWith_leftByte ! work_get_StartsWith_rightByte
+                result = 0
+                exit loop
+            end if
+            work_get_StartsWith_index = work_get_StartsWith_index + 1
+        loop
+    end if
+done
+
+get from EndsWith for text, suffix to result
+    work_get_EndsWith_textSize = sizeOF(text)
+    suffixSize = sizeOF(suffix)
+    result = 0
+    if suffixSize <= work_get_EndsWith_textSize
+        result = 1
+        base = work_get_EndsWith_textSize - suffixSize
+        work_get_EndsWith_index = 0
+        do while work_get_EndsWith_index < suffixSize
+            textOffset = base + work_get_EndsWith_index
+            get call __ByteAtZero for text, textOffset to work_get_EndsWith_leftByte
+            get call __ByteAtZero for suffix, work_get_EndsWith_index to work_get_EndsWith_rightByte
+            if work_get_EndsWith_leftByte ! work_get_EndsWith_rightByte
+                result = 0
+                exit loop
+            end if
+            work_get_EndsWith_index = work_get_EndsWith_index + 1
+        loop
+    end if
+done

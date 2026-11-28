@@ -1,0 +1,28 @@
+{
+  "schema": "wbl-layout-catalog-v1",
+  "catalogID": "layout.x86_64",
+  "version": "1.0",
+  "targetProfile": "x86_64",
+  "entries": [
+    {"view": "descriptor_table_pointer", "path": ["limit"], "offset": 1, "length": 2, "unit": "b", "viewSize": 10},
+    {"view": "descriptor_table_pointer", "path": ["base"], "offset": 3, "length": 8, "unit": "b", "viewSize": 10},
+    {"view": "gdt_descriptor", "path": ["limit_low"], "offset": 1, "length": 2, "unit": "b", "viewSize": 8},
+    {"view": "gdt_descriptor", "path": ["base_low"], "offset": 3, "length": 3, "unit": "b", "viewSize": 8},
+    {"view": "gdt_descriptor", "path": ["access"], "offset": 6, "length": 1, "unit": "b", "viewSize": 8},
+    {"view": "gdt_descriptor", "path": ["flags_limit_high"], "offset": 7, "length": 1, "unit": "b", "viewSize": 8},
+    {"view": "gdt_descriptor", "path": ["base_high"], "offset": 8, "length": 1, "unit": "b", "viewSize": 8},
+    {"view": "idt_gate", "path": ["offset_low"], "offset": 1, "length": 2, "unit": "b", "viewSize": 16},
+    {"view": "idt_gate", "path": ["selector"], "offset": 3, "length": 2, "unit": "b", "viewSize": 16},
+    {"view": "idt_gate", "path": ["ist"], "offset": 5, "length": 1, "unit": "b", "viewSize": 16},
+    {"view": "idt_gate", "path": ["type_attributes"], "offset": 6, "length": 1, "unit": "b", "viewSize": 16},
+    {"view": "idt_gate", "path": ["offset_mid"], "offset": 7, "length": 2, "unit": "b", "viewSize": 16},
+    {"view": "idt_gate", "path": ["offset_high"], "offset": 9, "length": 4, "unit": "b", "viewSize": 16},
+    {"view": "tss64", "path": ["rsp0"], "offset": 5, "length": 8, "unit": "b", "viewSize": 104},
+    {"view": "tss64", "path": ["rsp1"], "offset": 13, "length": 8, "unit": "b", "viewSize": 104},
+    {"view": "tss64", "path": ["rsp2"], "offset": 21, "length": 8, "unit": "b", "viewSize": 104},
+    {"view": "tss64", "path": ["ist1"], "offset": 37, "length": 8, "unit": "b", "viewSize": 104},
+    {"view": "tss64", "path": ["iomap_base"], "offset": 103, "length": 2, "unit": "b", "viewSize": 104},
+    {"view": "page_entry", "path": ["entry"], "offset": 1, "length": 8, "unit": "b", "viewSize": 8},
+    {"view": "page_entry", "path": ["address"], "offset": 1, "length": 8, "unit": "b", "viewSize": 8}
+  ]
+}

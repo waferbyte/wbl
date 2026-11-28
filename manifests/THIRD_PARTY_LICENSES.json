@@ -1,0 +1,58 @@
+[
+  {
+    "license": "MIT",
+    "package": "balanced-match",
+    "path": "licenses/node-balanced-match-LICENSE.md",
+    "sha256": "a1bd5deadb6a06dd74efa852c1b8b23f63b67f2214fbe9c8bd591da51da69268",
+    "version": "1.0.2"
+  },
+  {
+    "license": "MIT",
+    "package": "brace-expansion",
+    "path": "licenses/node-brace-expansion-LICENSE",
+    "sha256": "68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14",
+    "version": "2.1.7"
+  },
+  {
+    "license": "ISC",
+    "package": "minimatch",
+    "path": "licenses/node-minimatch-LICENSE",
+    "sha256": "d11323827fa4edeaafc437cc5b91b6971b335f0127efeeb42bf5122fe8657e8f",
+    "version": "5.1.9"
+  },
+  {
+    "license": "ISC",
+    "package": "semver",
+    "path": "licenses/node-semver-LICENSE",
+    "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+    "version": "7.8.5"
+  },
+  {
+    "license": "MIT",
+    "package": "vscode-jsonrpc",
+    "path": "licenses/node-vscode-jsonrpc-License.txt",
+    "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+    "version": "8.1.0"
+  },
+  {
+    "license": "MIT",
+    "package": "vscode-languageclient",
+    "path": "licenses/node-vscode-languageclient-License.txt",
+    "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+    "version": "8.1.0"
+  },
+  {
+    "license": "MIT",
+    "package": "vscode-languageserver-protocol",
+    "path": "licenses/node-vscode-languageserver-protocol-License.txt",
+    "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+    "version": "3.17.3"
+  },
+  {
+    "license": "MIT",
+    "package": "vscode-languageserver-types",
+    "path": "licenses/node-vscode-languageserver-types-License.txt",
+    "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+    "version": "3.17.3"
+  }
+]

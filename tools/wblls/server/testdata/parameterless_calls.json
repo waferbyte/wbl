@@ -1,0 +1,324 @@
+{
+  "schema": "wbl-parameterless-call-lsp-fixtures-v1",
+  "positive": [
+    {
+      "name": "get_omitted",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read to observed\n"
+    },
+    {
+      "name": "set_omitted",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize\n"
+    },
+    {
+      "name": "both_omitted",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read to observed\nset call Initialize\n"
+    },
+    {
+      "name": "get_explicit",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read for to observed\n"
+    },
+    {
+      "name": "set_explicit",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize for\n"
+    },
+    {
+      "name": "get_no_results",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Tick to\n"
+    },
+    {
+      "name": "get_multi_results",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Pair to first, second\n"
+    },
+    {
+      "name": "one_get_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy for 7 to observed\n"
+    },
+    {
+      "name": "one_set_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Touch for 7\n"
+    },
+    {
+      "name": "many_get_arguments",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Add for 7, 9 to observed\n"
+    },
+    {
+      "name": "many_set_arguments",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Two for 7, 9\n"
+    },
+    {
+      "name": "zero_valued_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy for 0 to observed\n"
+    },
+    {
+      "name": "get_continuation",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read ~\n to observed\n"
+    },
+    {
+      "name": "result_continuation",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Pair to first, ~\n second\n"
+    },
+    {
+      "name": "set_comment_boundary",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize . comment\n\nobserved = 7\n"
+    },
+    {
+      "name": "set_EOF",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize"
+    },
+    {
+      "name": "get_EOF",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read to observed"
+    },
+    {
+      "name": "method_following_assignment",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize\nobserved = 7\n"
+    }
+  ],
+  "negative": [
+    {
+      "name": "missing_for_get_one",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy 7 to observed\n"
+    },
+    {
+      "name": "missing_for_get_many",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Add 7, 9 to observed\n"
+    },
+    {
+      "name": "missing_for_set_one",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Touch 7\n"
+    },
+    {
+      "name": "missing_for_set_many",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Two 7, 9\n"
+    },
+    {
+      "name": "numeric_zero_is_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy 0 to observed\n"
+    },
+    {
+      "name": "get_missing_to",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read\n"
+    },
+    {
+      "name": "get_missing_to_empty_result",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Tick\n"
+    },
+    {
+      "name": "get_duplicate_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read for for to observed\n"
+    },
+    {
+      "name": "set_duplicate_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize for for\n"
+    },
+    {
+      "name": "duplicate_to",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read to to observed\n"
+    },
+    {
+      "name": "bad_argument_separator",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Add for 7,, 9 to observed\n"
+    },
+    {
+      "name": "bad_method_separator",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Two for 7,\n"
+    },
+    {
+      "name": "bad_result_separator",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Pair to first,, second\n"
+    },
+    {
+      "name": "trailing_method_identifier",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize trailing\n"
+    },
+    {
+      "name": "malformed_expression",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy for 7 + to observed\n"
+    },
+    {
+      "name": "invalid_continuation",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Read ~ trailing\n to observed\n"
+    },
+    {
+      "name": "method_body_boundary",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Initialize value = 7\n"
+    },
+    {
+      "name": "get_arity",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Copy to observed\n"
+    },
+    {
+      "name": "set_arity",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call Touch\n"
+    },
+    {
+      "name": "result_count",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call Pair to observed\n"
+    },
+    {
+      "name": "qualified_unknown_get",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call app.Missing to observed\n"
+    },
+    {
+      "name": "qualified_unknown_set",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call app.Missing\n"
+    },
+    {
+      "name": "bad_alias",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call missing.Read to observed\n"
+    },
+    {
+      "name": "missing_called_get_name",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nget call to observed\n"
+    },
+    {
+      "name": "missing_called_set_name",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\n    ready = 1\ndone\nget from Pair to first, second\n    first = 7\n    second = 9\ndone\nget from Tick to\ndone\nget from Copy for input to value\n    value = input\ndone\nset to Touch for input\n    input = 7\ndone\nget from Add for a, b to value\n    value = a + b\ndone\nset to Two for first, second\n    first = second\ndone\nset call\n"
+    }
+  ],
+  "edits": [
+    {
+      "name": "explicit_empty_calls",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "omit_GET_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "omit_SET_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "add_first_GET_argument",
+      "source": "get from Read for input to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for 7 to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 1,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "remove_required_GET_for",
+      "source": "get from Read for input to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read 7 to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": false,
+      "inputs": 1,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "restore_GET_for",
+      "source": "get from Read for input to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for 7 to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 1,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "remove_last_GET_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "add_first_SET_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for input\ndone\nset to Start\n    get call Read to observed\n    set call Initialize for observed\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 1,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "remove_required_SET_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for input\ndone\nset to Start\n    get call Read to observed\n    set call Initialize observed\n    success observed\ndone\n",
+      "valid": false,
+      "inputs": 0,
+      "method_inputs": 1,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "restore_SET_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for input\ndone\nset to Start\n    get call Read to observed\n    set call Initialize for observed\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 1,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "remove_last_SET_argument",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to observed\n    set call Initialize\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "observed"
+    },
+    {
+      "name": "change_result_destination",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read to changed\n    set call Initialize\n    success changed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "Read",
+      "result_name": "changed"
+    },
+    {
+      "name": "change_callable_name",
+      "source": "get from ReadAgain to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call ReadAgain to changed\n    set call Initialize\n    success changed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "ReadAgain",
+      "result_name": "changed"
+    },
+    {
+      "name": "change_callable_body",
+      "source": "get from ReadAgain to value\n    value = 9\ndone\nset to Initialize\ndone\nset to Start\n    get call ReadAgain to changed\n    set call Initialize\n    success changed\ndone\n",
+      "valid": true,
+      "inputs": 0,
+      "method_inputs": 0,
+      "target": "ReadAgain",
+      "result_name": "changed"
+    }
+  ],
+  "imported_dependency": "get from Value to result\n    result = 7\ndone\nset to Check\n    get call Value to observed\ndone\n",
+  "kind_edits": [
+    {
+      "name": "get_kind",
+      "source": "get from Act to value\n    value = 7\ndone\nset to Act\n    ready = 1\ndone\nset to Start\n    get call Act to observed\ndone\n",
+      "call": "get call Act",
+      "kind": "getCallable",
+      "definition_line": 0
+    },
+    {
+      "name": "set_kind",
+      "source": "get from Act to value\n    value = 7\ndone\nset to Act\n    ready = 1\ndone\nset to Start\n    set call Act\ndone\n",
+      "call": "set call Act",
+      "kind": "setCallable",
+      "definition_line": 3
+    }
+  ]
+}

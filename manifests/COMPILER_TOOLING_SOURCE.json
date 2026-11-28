@@ -1,0 +1,58 @@
+{
+  "UTF8LiteralAuthority": {
+    "compiler": "1.2.0",
+    "exactExternalExtent": true,
+    "language": "1.2",
+    "noImplicitTerminator": true,
+    "privatePAERNodeHeaderBytes": 80,
+    "publicDescriptorFields": 5
+  },
+  "archiveFormat": "git archive --format=tar COMMIT -- compiler-v3",
+  "archiveSHA256": "9b395d1d4efb21e96bb625f036dd8deeb31a2346fea829d5c8ba1ae8423f0a0d",
+  "binaryLibrarySourceChanged": false,
+  "compilerCommit": "69aa436bf402d43c02bad40bd5055a10bd096830",
+  "compilerModule": "waferbyte/wbl/compiler-v3",
+  "compilerTree": "c748437d318c7e6d1b4ce03abefde55c54f3be69",
+  "importMaintenance": {
+    "additiveProjectSourceFactory": true,
+    "grammarAndRuntimeUnchanged": true,
+    "hashVerificationUnchanged": true
+  },
+  "lexerSHA256": "40440c509c8be0667f876e7b035b9f0507197fd3f80e5c058080d3d76d8b67e4",
+  "moduleManifestSHA256": "b534bf28305cab87f331d734b1ad4b37e33b5b76589c8303d1b3cdbfd470ea16",
+  "parserSHA256": "8bd1f91e7050a2bea2e94020f57d5ff31a4ad754aad0d51f304fcf52527c6051",
+  "privateExecutionContextRequirementsChanged": false,
+  "qualificationAuthority": "WBL-PROJECT-INITIALIZER-01",
+  "qualificationNote": "CLI/project scaffolding only; runtime/codegen/public library bytes unchanged from qualified PAER baseline; no SDK package.",
+  "runtimeABIChanges": false,
+  "schema": "wbl-authenticated-release-tooling-source-v1",
+  "specificationPath": "specification/WBL_1.2_VARIABLE_VIEWS_ADDENDUM.md",
+  "specificationSHA256": "48f106c5cc65852c99a8956378e04cd3803a7411b515b5bc59f21224788dd41b",
+  "status": "PROJECT INITIALIZER UNRELEASED CANDIDATE; final qualification recorded externally",
+  "structuralLinking": {
+    "contentTypeChecks": false,
+    "head": "independent zero-byte five-field descriptor",
+    "nativeABI": 1,
+    "operandPayloadCopies": false,
+    "physicalReciprocalLinks": true,
+    "privateBookkeepingOnly": true
+  },
+  "toolchainModernization": {
+    "Go": "1.27.4",
+    "Node": "26.13.1",
+    "publicWBLSourceChanged": false,
+    "runtimeImplementationChanged": false
+  },
+  "toolingAPI": "1",
+  "variableViews": {
+    "amendment": "specification/WBL_1.2_VARIABLE_VIEWS_ADDENDUM.md",
+    "amendmentSHA256": "48f106c5cc65852c99a8956378e04cd3803a7411b515b5bc59f21224788dd41b",
+    "contextExclusiveOwnership": true,
+    "descriptorFields": 5,
+    "live": true,
+    "logicalRegistryIdentities": true,
+    "nonDestructive": true,
+    "readonly": true,
+    "sourcePayloadCopyOnCreation": false
+  }
+}

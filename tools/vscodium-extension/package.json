@@ -1,0 +1,569 @@
+{
+  "name": "waferbyte-language",
+  "displayName": "Waferbyte Language",
+  "description": "Waferbyte Language support for VSCodium and VS Code-compatible extension hosts.",
+  "version": "0.9.0",
+  "publisher": "siliconlegis",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:wbl",
+    "workspaceContains:wbl.json",
+    "onCommand:waferbyte.showToolchainStatus",
+    "onCommand:waferbyte.showLanguageServerStatus",
+    "onCommand:waferbyte.showDebuggerStatus",
+    "onCommand:waferbyte.restartLanguageServer",
+    "onCommand:waferbyte.debugHosted",
+    "onCommand:waferbyte.debugUefi",
+    "onCommand:waferbyte.debugFreestanding",
+    "onCommand:waferbyte.showCompilerVersion",
+    "onCommand:waferbyte.checkCurrentFile",
+    "onCommand:waferbyte.buildProject",
+    "onCommand:waferbyte.verifyImports",
+    "onCommand:waferbyte.hashCurrentFile",
+    "onCommand:waferbyte.showTokens",
+    "onCommand:waferbyte.showAst",
+    "onCommand:waferbyte.showHir",
+    "onCommand:waferbyte.showIr",
+    "onDebugInitialConfigurations:wbl",
+    "onDebugResolve:wbl",
+    "onCommand:waferbyte.reviewImportHashes",
+    "onCommand:waferbyte.acceptExternalImportHashes",
+    "onCommand:waferbyte.applyReviewedImportHashes",
+    "onCommand:waferbyte.recoverImportHashes",
+    "onCommand:waferbyte.normalizeRadixInputs",
+    "onCommand:waferbyte.saveCanonicalWbl",
+    "onCommand:waferbyte.saveAllCanonicalWbl"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "wbl",
+        "aliases": [
+          "Waferbyte Language",
+          "WBL"
+        ],
+        "extensions": [
+          ".wbl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wbl",
+        "scopeName": "source.wbl",
+        "path": "./syntaxes/wbl.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "wbl",
+        "path": "./snippets/wbl.json"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "wbl"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "wbl.json"
+        ],
+        "url": "./schemas/wbl-project.schema.json"
+      },
+      {
+        "fileMatch": [
+          "wbl.lock"
+        ],
+        "url": "./schemas/wbl-lock.schema.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "wblHardware",
+        "superType": "variable",
+        "description": "Waferbyte target hardware reference"
+      }
+    ],
+    "configurationDefaults": {
+      "[wbl]": {
+        "debug.saveBeforeStart": "none"
+      }
+    },
+    "debuggers": [
+      {
+        "type": "wbl",
+        "label": "Waferbyte",
+        "languages": [
+          "wbl"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "type",
+              "request",
+              "name"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "wbl"
+                ],
+                "description": "Waferbyte debug configuration type."
+              },
+              "request": {
+                "enum": [
+                  "launch"
+                ],
+                "description": "Launch a Waferbyte debug target."
+              },
+              "name": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "hosted",
+                  "qemu-uefi",
+                  "qemu-freestanding"
+                ],
+                "description": "Waferbyte debug target mode."
+              },
+              "project": {
+                "type": "string",
+                "description": "Path to wbl.json or its project directory. Defaults to the active WBL file's project."
+              },
+              "projectRoot": {
+                "type": "string",
+                "description": "Project root passed to wbldbg. Usually inferred from project."
+              },
+              "program": {
+                "type": "string",
+                "description": "Built artifact to debug. With buildBeforeDebug=true this is also passed as the compiler --out path."
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for wbldbg/GDB."
+              },
+              "sourceMap": {
+                "type": "string",
+                "description": "Optional explicit .wblmap path."
+              },
+              "buildBeforeDebug": {
+                "type": "boolean",
+                "default": true,
+                "description": "Build the project with the debug profile before launching wbldbg."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": false
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Hosted target arguments."
+              },
+              "gdbPath": {
+                "type": "string",
+                "description": "Optional GNU GDB executable path."
+              },
+              "qemuPath": {
+                "type": "string",
+                "description": "Optional qemu-system-x86_64 executable path."
+              },
+              "firmwareCode": {
+                "type": "string",
+                "description": "Optional OVMF CODE firmware path for UEFI/QEMU."
+              },
+              "firmwareVars": {
+                "type": "string",
+                "description": "Optional OVMF VARS firmware path for UEFI/QEMU."
+              },
+              "memory": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "description": "QEMU guest memory, such as 128, 256, or 256M."
+              }
+            }
+          },
+          "attach": {
+            "required": [
+              "type",
+              "request",
+              "name"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "wbl"
+                ]
+              },
+              "request": {
+                "enum": [
+                  "attach"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "hosted",
+                  "qemu-uefi",
+                  "qemu-freestanding"
+                ]
+              },
+              "processId": {
+                "type": "number",
+                "description": "Hosted process ID for local attach."
+              },
+              "host": {
+                "type": "string",
+                "default": "127.0.0.1",
+                "description": "QEMU GDB stub host."
+              },
+              "port": {
+                "type": "number",
+                "description": "QEMU GDB stub port."
+              },
+              "program": {
+                "type": "string",
+                "description": "Artifact containing WBL debug metadata."
+              },
+              "sourceMap": {
+                "type": "string"
+              },
+              "project": {
+                "type": "string"
+              },
+              "projectRoot": {
+                "type": "string"
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "debugKernel": {
+                "type": "string",
+                "description": "Freestanding debug loader kernel symbol artifact for QEMU attach."
+              },
+              "gdbPath": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "configurationSnippets": [
+          {
+            "label": "Waferbyte: Debug Hosted",
+            "description": "Build and debug a hosted Waferbyte project.",
+            "body": {
+              "type": "wbl",
+              "request": "launch",
+              "name": "Waferbyte: Debug Hosted",
+              "target": "hosted",
+              "project": "${workspaceFolder}/wbl.json",
+              "buildBeforeDebug": true
+            }
+          },
+          {
+            "label": "Waferbyte: Debug UEFI / QEMU",
+            "description": "Build and debug a UEFI Waferbyte project in QEMU.",
+            "body": {
+              "type": "wbl",
+              "request": "launch",
+              "name": "Waferbyte: Debug UEFI",
+              "target": "qemu-uefi",
+              "project": "${workspaceFolder}/wbl.json",
+              "buildBeforeDebug": true,
+              "memory": "128M"
+            }
+          },
+          {
+            "label": "Waferbyte: Debug Freestanding / QEMU",
+            "description": "Build and debug a freestanding Waferbyte project in QEMU.",
+            "body": {
+              "type": "wbl",
+              "request": "launch",
+              "name": "Waferbyte: Debug Freestanding",
+              "target": "qemu-freestanding",
+              "project": "${workspaceFolder}/wbl.json",
+              "buildBeforeDebug": true,
+              "memory": "128M"
+            }
+          },
+          {
+            "label": "Waferbyte: Attach to Hosted",
+            "description": "Attach wbldbg to an existing hosted Waferbyte process.",
+            "body": {
+              "type": "wbl",
+              "request": "attach",
+              "name": "Waferbyte: Attach Hosted",
+              "target": "hosted",
+              "processId": 0,
+              "program": "${workspaceFolder}/build/app",
+              "project": "${workspaceFolder}/wbl.json"
+            }
+          },
+          {
+            "label": "Waferbyte: Attach to QEMU UEFI",
+            "description": "Attach wbldbg to an existing QEMU UEFI GDB stub.",
+            "body": {
+              "type": "wbl",
+              "request": "attach",
+              "name": "Waferbyte: Attach UEFI",
+              "target": "qemu-uefi",
+              "host": "127.0.0.1",
+              "port": 1234,
+              "program": "${workspaceFolder}/build/BOOTX64.EFI",
+              "project": "${workspaceFolder}/wbl.json"
+            }
+          },
+          {
+            "label": "Waferbyte: Attach to QEMU Freestanding",
+            "description": "Attach wbldbg to an existing QEMU freestanding GDB stub.",
+            "body": {
+              "type": "wbl",
+              "request": "attach",
+              "name": "Waferbyte: Attach Freestanding",
+              "target": "qemu-freestanding",
+              "host": "127.0.0.1",
+              "port": 1234,
+              "program": "${workspaceFolder}/build/app.o",
+              "project": "${workspaceFolder}/wbl.json",
+              "debugKernel": "${workspaceFolder}/build/wbldbg-freestanding-loader.elf"
+            }
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "waferbyte.showToolchainStatus",
+        "title": "Waferbyte: Show Toolchain Status",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showCompilerVersion",
+        "title": "Waferbyte: Show Compiler Version",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showLanguageServerStatus",
+        "title": "Waferbyte: Show Language Server Status",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showDebuggerStatus",
+        "title": "Waferbyte: Show Debugger Status",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.restartLanguageServer",
+        "title": "Waferbyte: Restart Language Server",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.debugHosted",
+        "title": "Waferbyte: Debug Hosted",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.debugUefi",
+        "title": "Waferbyte: Debug UEFI",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.debugFreestanding",
+        "title": "Waferbyte: Debug Freestanding",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.checkCurrentFile",
+        "title": "Waferbyte: Check Current File",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.buildProject",
+        "title": "Waferbyte: Build Project",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.verifyImports",
+        "title": "Waferbyte: Verify Imports",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.hashCurrentFile",
+        "title": "Waferbyte: Hash Current File",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showTokens",
+        "title": "Waferbyte: Show Tokens",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showAst",
+        "title": "Waferbyte: Show AST",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showHir",
+        "title": "Waferbyte: Show HIR",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.showIr",
+        "title": "Waferbyte: Show IR",
+        "category": "Waferbyte"
+      },
+      {
+        "command": "waferbyte.reviewImportHashes",
+        "title": "WBL: Review Import Hash Changes"
+      },
+      {
+        "command": "waferbyte.acceptExternalImportHashes",
+        "title": "WBL: Accept Reviewed External Import Hashes"
+      },
+      {
+        "command": "waferbyte.applyReviewedImportHashes",
+        "title": "WBL: Apply Reviewed Import Hash Changes"
+      },
+      {
+        "command": "waferbyte.recoverImportHashes",
+        "title": "WBL: Recover Import Hash Update"
+      },
+      {
+        "command": "waferbyte.normalizeRadixInputs",
+        "title": "WBL: Convert Radix Inputs to Decimal"
+      },
+      {
+        "command": "waferbyte.saveCanonicalWbl",
+        "title": "WBL: Save Canonical Source"
+      },
+      {
+        "command": "waferbyte.saveAllCanonicalWbl",
+        "title": "WBL: Save All Canonical Sources"
+      }
+    ],
+    "configuration": {
+      "title": "Waferbyte",
+      "properties": {
+        "waferbyte.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the wblc executable. When empty, the extension tries sdkRoot, WBL_HOME, then PATH."
+        },
+        "waferbyte.sdkRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Root of a Waferbyte SDK or toolchain installation containing bin/wblc."
+        },
+        "waferbyte.trace.compiler": {
+          "type": "boolean",
+          "default": false,
+          "description": "Write compiler discovery and command execution details to the Waferbyte output channel."
+        },
+        "waferbyte.languageServerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the wblls executable. When empty, the extension tries sdkRoot, WBL_HOME, then PATH."
+        },
+        "waferbyte.debuggerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the wbldbg executable. When empty, the extension tries sdkRoot, WBL_HOME, then PATH."
+        },
+        "waferbyte.gdbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional GNU GDB executable path for wbldbg."
+        },
+        "waferbyte.qemuPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional qemu-system-x86_64 executable path for QEMU debugging."
+        },
+        "waferbyte.uefiFirmwareCode": {
+          "type": "string",
+          "default": "",
+          "description": "Optional OVMF CODE firmware path for UEFI/QEMU debugging."
+        },
+        "waferbyte.uefiFirmwareVars": {
+          "type": "string",
+          "default": "",
+          "description": "Optional OVMF VARS firmware path for UEFI/QEMU debugging. wbldbg copies this file before launch."
+        },
+        "waferbyte.debug.trace": {
+          "type": "boolean",
+          "default": false,
+          "description": "Write Waferbyte debug configuration and tool discovery details to the Waferbyte output channel."
+        },
+        "waferbyte.languageServer.trace": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Trace Waferbyte Language Server protocol messages. Source text is not logged by default."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p . && node test/bundle-extension.js",
+    "lint": "node test/run-tests.js --static-only",
+    "test": "npm run compile && npm run test:zip && npm run test:build-dependencies && node test/run-tests.js && node test/sdk2-compatibility.js && node test/project-initializer.js",
+    "test:lsp": "npm run compile && node test/run-tests.js --lsp-only",
+    "test:integration": "npm run test:lsp",
+    "package:vsix": "npm run compile && node test/package-vsix.js",
+    "test:zip": "node test/zip-compatibility.js",
+    "test:build-dependencies": "node test/build-dependency-contract.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "^5.6.3",
+    "yauzl": "3.3.1",
+    "yazl": "^2.5.1"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^8.1.0"
+  },
+  "packageManager": "npm@11.20.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "11.20.0",
+      "onFail": "error"
+    }
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.1"
+    }
+  }
+}

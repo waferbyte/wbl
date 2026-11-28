@@ -1,0 +1,361 @@
+import ../memory/memory.wbl 01216e47b683847aed693e9d213ddd84657c4fb263c3cdb25a36f16c245b3dac as system as memory
+
+__vectorHeaderSize = 24
+__vectorCountOffset = 0
+__vectorCapacityOffset = 8
+__vectorElementSizeOffset = 16
+__vectorZero = 0
+__vectorOne = 1
+__vectorInitialCapacity = 4
+
+get from __ByteAt for value, offset to byte
+    get call memory.__ReadByte for value, offset to byte
+done
+
+set to __WriteByte for value, offset, byte
+    set call memory.__WriteByte for value, offset, byte
+done
+
+get from __ReadWord for value, offset to result
+    . Existing checked word primitive preserves the little-endian header.
+    get call memory.__ReadWordRaw for value, offset to result
+done
+
+set to __WriteWord for value, offset, word
+    set call memory.__WriteWordRaw for value, offset, word
+done
+
+get from __DataOffset for index, elementSize to offset
+    zeroIndex = index - 1
+    offset = zeroIndex * elementSize
+    offset = offset + __vectorHeaderSize
+done
+
+set to __CopyElementInto for vector, element, elementSize, slot
+    elementSizeActual = sizeOF(element)
+    if elementSizeActual > elementSize
+        fail 1
+    end if
+    get call __DataOffset for slot, elementSize to baseOffset
+    . Validate the complete element before mutation, then copy a logical span.
+    set call memory.__CopyRange for element, __vectorZero, vector, baseOffset, elementSizeActual
+    index = elementSizeActual
+    byte = 0
+    do while index < elementSize
+        position = baseOffset + index
+        set call __WriteByte for vector, position, byte
+        index = index + 1
+    loop
+done
+
+set to __CopyElementOut for vector, elementSize, slot, destination
+    get call __DataOffset for slot, elementSize to baseOffset
+    set call memory.__ResizeZero for destination, elementSize
+    set call memory.__CopyRange for vector, baseOffset, destination, __vectorZero, elementSize
+done
+
+set to __EnsureCapacity for vector, requiredCount
+    get call __ReadWord for vector, __vectorCapacityOffset to capacity
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    if capacity < requiredCount
+        newCapacity = capacity
+        if newCapacity = 0
+            newCapacity = __vectorInitialCapacity
+        end if
+        do while newCapacity < requiredCount
+            newCapacity = newCapacity * 2
+        loop
+        oldSize = sizeOF(vector)
+        newSize = newCapacity * elementSize
+        newSize = newSize + __vectorHeaderSize
+        scratch __
+        set call memory.__ResizeZero for scratch, newSize
+        . Both values may be fragmented. Reuse the descriptor-aware range
+        . operation rather than rediscovering each fragment for every byte.
+        set call memory.__CopyRange for vector, __vectorZero, scratch, __vectorZero, oldSize
+        set call __WriteWord for scratch, __vectorCapacityOffset, newCapacity
+        vector = scratch
+    end if
+done
+
+set to Initialize for vector, elementSize
+    if elementSize = 0
+        fail 1
+    end if
+    initialSize = elementSize * __vectorInitialCapacity
+    initialSize = initialSize + __vectorHeaderSize
+    set call memory.__ResizeZero for vector, initialSize
+    set call __WriteWord for vector, __vectorCountOffset, __vectorZero
+    set call __WriteWord for vector, __vectorCapacityOffset, __vectorInitialCapacity
+    set call __WriteWord for vector, __vectorElementSizeOffset, elementSize
+done
+
+get from Count for vector to count
+    get call __ReadWord for vector, __vectorCountOffset to count
+done
+
+set to Append for vector, element
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    elementSizeActual = sizeOF(element)
+    if elementSizeActual > elementSize
+        fail 1
+    end if
+    required = count + 1
+    . Most appends fit. Avoid the growth helper's repeated size/header reads;
+    . the existing checked element copy and count publication are unchanged.
+    get call __ReadWord for vector, __vectorCapacityOffset to capacity
+    if capacity < required
+        set call __EnsureCapacity for vector, required
+    end if
+    set call __CopyElementInto for vector, element, elementSize, required
+    set call __WriteWord for vector, __vectorCountOffset, required
+done
+
+set to Get for vector, index, destination
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    if index < 1
+        fail 1
+    end if
+    if index > count
+        fail 1
+    end if
+    set call __CopyElementOut for vector, elementSize, index, destination
+done
+
+set to Set for vector, index, element
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    elementSizeActual = sizeOF(element)
+    if index < 1
+        fail 1
+    end if
+    if index > count
+        fail 1
+    end if
+    if elementSizeActual > elementSize
+        fail 1
+    end if
+    set call __CopyElementInto for vector, element, elementSize, index
+done
+
+set to Insert for vector, index, element
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    elementSizeActual = sizeOF(element)
+    if index < 1
+        fail 1
+    end if
+    lastInsert = count + 1
+    if index > lastInsert
+        fail 1
+    end if
+    if elementSizeActual > elementSize
+        fail 1
+    end if
+    set call __EnsureCapacity for vector, lastInsert
+    moveSlot = count
+    do while moveSlot >= index
+        get call __DataOffset for moveSlot, elementSize to fromOffset
+        toOffset = fromOffset + elementSize
+        byteIndex = elementSize - 1
+        do while byteIndex >= 0
+            fromPosition = fromOffset + byteIndex
+            toPosition = toOffset + byteIndex
+            get call __ByteAt for vector, fromPosition to byte
+            set call __WriteByte for vector, toPosition, byte
+            byteIndex = byteIndex - 1
+        loop
+        moveSlot = moveSlot - 1
+    loop
+    set call __CopyElementInto for vector, element, elementSize, index
+    set call __WriteWord for vector, __vectorCountOffset, lastInsert
+done
+
+set to Remove for vector, index, destination
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    if index < 1
+        fail 1
+    end if
+    if index > count
+        fail 1
+    end if
+    set call __CopyElementOut for vector, elementSize, index, destination
+    moveSlot = index + 1
+    do while moveSlot <= count
+        get call __DataOffset for moveSlot, elementSize to fromOffset
+        toOffset = fromOffset - elementSize
+        byteIndex = 0
+        do while byteIndex < elementSize
+            fromPosition = fromOffset + byteIndex
+            toPosition = toOffset + byteIndex
+            get call __ByteAt for vector, fromPosition to byte
+            set call __WriteByte for vector, toPosition, byte
+            byteIndex = byteIndex + 1
+        loop
+        moveSlot = moveSlot + 1
+    loop
+    tailSlot = count
+    get call __DataOffset for tailSlot, elementSize to tailOffset
+    byteIndex = 0
+    do while byteIndex < elementSize
+        tailPosition = tailOffset + byteIndex
+        set call __WriteByte for vector, tailPosition, __vectorZero
+        byteIndex = byteIndex + 1
+    loop
+    newCount = count - 1
+    set call __WriteWord for vector, __vectorCountOffset, newCount
+done
+
+set to Clear for vector
+    set call __WriteWord for vector, __vectorCountOffset, __vectorZero
+done
+
+. Checked bulk profile: complete backing <=8MiB, including the private header.
+. No logical range is assumed to be physically contiguous.
+__vectorBulkLimit = 8388608
+
+get from __BulkShape for vector to count, capacity, elementSize, valid
+    valid = 0
+    length = sizeOF(vector)
+    if length < __vectorHeaderSize or length > __vectorBulkLimit
+        fail 1
+    end if
+    get call __ReadWord for vector, __vectorCountOffset to count
+    get call __ReadWord for vector, __vectorCapacityOffset to capacity
+    get call __ReadWord for vector, __vectorElementSizeOffset to elementSize
+    if count < 0 or capacity < 4 or elementSize < 1
+        fail 1
+    end if
+    if count > capacity or elementSize > __vectorBulkLimit
+        fail 1
+    end if
+    maximum = (__vectorBulkLimit - __vectorHeaderSize) / elementSize
+    if capacity > maximum
+        fail 1
+    end if
+    expected = capacity * elementSize + __vectorHeaderSize
+    if length ! expected
+        fail 1
+    end if
+    valid = 1
+done
+
+get from __BulkRange for vector, start, amount to offset, extent, elementSize, valid
+    valid = 0
+    if sizeOF(start) ! 8 or sizeOF(amount) ! 8
+        fail 1
+    end if
+    get call __BulkShape for vector to count, capacity, elementSize, shapeValid
+    if shapeValid ! 1
+        fail 1
+    end if
+    if start < 1 or amount < 0
+        fail 1
+    end if
+    zeroIndex = start - 1
+    if zeroIndex > count
+        fail 1
+    end if
+    remaining = count - zeroIndex
+    if amount > remaining
+        fail 1
+    end if
+    offset = zeroIndex * elementSize + __vectorHeaderSize
+    extent = amount * elementSize
+    valid = 1
+done
+
+set to __RepeatSpan for vector, offset, extent, elementSize, element
+    actual = sizeOF(element)
+    if actual > elementSize
+        fail 1
+    end if
+    if extent > 0
+        seed __
+        set call memory.__ResizeZero for seed, elementSize
+        set call memory.__CopyRange for element, __vectorZero, seed, __vectorZero, actual
+        set call memory.__CopyRange for seed, __vectorZero, vector, offset, elementSize
+        filled = elementSize
+        do while filled < extent
+            amount = extent - filled
+            if amount > filled
+                amount = filled
+            end if
+            destinationOffset = offset + filled
+            set call memory.__CopyRange for vector, offset, vector, destinationOffset, amount
+            filled = filled + amount
+        loop
+    end if
+done
+
+set to InitializeRepeated for vector, elementSize, count, element
+    if sizeOF(elementSize) ! 8 or sizeOF(count) ! 8
+        fail 1
+    end if
+    if elementSize < 1 or elementSize > __vectorBulkLimit or count < 0
+        fail 1
+    end if
+    maximum = (__vectorBulkLimit - __vectorHeaderSize) / elementSize
+    if count > maximum or maximum < 4 or sizeOF(element) > elementSize
+        fail 1
+    end if
+    capacity = 4
+    do while capacity < count
+        capacity = capacity * 2
+    loop
+    if capacity > maximum
+        fail 1
+    end if
+    length = capacity * elementSize + __vectorHeaderSize
+    scratch __
+    set call memory.__ResizeZero for scratch, length
+    set call __WriteWord for scratch, __vectorCountOffset, count
+    set call __WriteWord for scratch, __vectorCapacityOffset, capacity
+    set call __WriteWord for scratch, __vectorElementSizeOffset, elementSize
+    extent = count * elementSize
+    set call __RepeatSpan for scratch, __vectorHeaderSize, extent, elementSize, element
+    vector = scratch
+done
+
+set to FillRange for vector, start, count, element
+    get call __BulkRange for vector, start, count to offset, extent, elementSize, valid
+    if valid ! 1
+        fail 1
+    end if
+    if sizeOF(element) > elementSize
+        fail 1
+    end if
+    set call __RepeatSpan for vector, offset, extent, elementSize, element
+done
+
+set to ReadRange for vector, start, count, destination
+    get call __BulkRange for vector, start, count to offset, extent, elementSize, valid
+    if valid ! 1
+        fail 1
+    end if
+    scratch __
+    set call memory.__ResizeZero for scratch, extent
+    set call memory.__CopyRange for vector, offset, scratch, __vectorZero, extent
+    . Build first: destination may be the original vector or an existing alias.
+    set call memory.__ResizeZero for destination, extent
+    set call memory.__CopyRange for scratch, __vectorZero, destination, __vectorZero, extent
+done
+
+set to WriteRange for vector, start, count, source
+    get call __BulkRange for vector, start, count to offset, extent, elementSize, valid
+    if valid ! 1
+        fail 1
+    end if
+    if sizeOF(source) ! extent
+        fail 1
+    end if
+    if extent > 0
+        scratch __
+        set call memory.__ResizeZero for scratch, extent
+        set call memory.__CopyRange for source, __vectorZero, scratch, __vectorZero, extent
+        set call memory.__CopyRange for scratch, __vectorZero, vector, offset, extent
+    end if
+done

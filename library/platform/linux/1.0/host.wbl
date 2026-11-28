@@ -1,0 +1,120 @@
+. HOST-01/02/03 Linux-hosted process/time/resource services. Native bindings are identified by
+. this exact source hash; empty declarations here are implemented by that backend.
+. Unreleased implementation: no successor SDK publication is implied.
+
+. Return an owned copy of argument index (1-based, including argv[0]).
+. byteCount is meaningful binary length; status0 succeeds, RANGE=65537.
+get from ArgumentAt for index to bytes, byteCount, status
+done
+
+. Look up an exact byte name in the immutable initial process environment.
+. found distinguishes missing from empty; no Unicode decoding or pointer escape.
+get from EnvironmentLookup for name, nameBytes to bytes, byteCount, found, status
+done
+
+. CLOCK_MONOTONIC unsigned nanoseconds; errors are positive errno/library status.
+get from MonotonicTime for to nanoseconds, status
+done
+
+. Resolution of CLOCK_MONOTONIC in nanoseconds, not an accuracy guarantee.
+get from MonotonicResolution for to nanoseconds, status
+done
+
+. Consume an owned FD ticket after one close attempt; a borrowed resource is BUSY.
+get from ResourceClose for resource to status
+done
+
+. Duplicate stdin0/stdout1/stderr2 into a fresh owned CLOEXEC resource.
+get from StandardStream for index to resource, status
+done
+
+. Create a private anonymous RW region; return a ticket, never its native address.
+get from BufferCreate for capacity to buffer, status
+done
+
+. Return the requested accessible region extent, excluding private page padding.
+get from BufferCapacity for buffer to capacity, status
+done
+
+. Copy meaningful linked WBL bytes into a checked zero-based region range.
+get from BufferCopyIn for buffer, offset, source, byteCount to status
+done
+
+. Return an independently owned WBL binary copy of a checked region range.
+get from BufferCopyOut for buffer, offset, byteCount to bytes, status
+done
+
+. Open a bounded binary path with checked Linux flags/mode and forced CLOEXEC.
+get from FileOpen for path, pathBytes, flags, mode to resource, status
+done
+
+. One read attempt into an owned native buffer; count0 with positive request is EOF.
+get from FDRead for resource, buffer, offset, byteCount to transferred, status
+done
+
+. One positioned read of an owned ordinary regular file; shared position is unchanged.
+. fileOffset is independent of bufferOffset. Both resources stay owned by the caller.
+. count <= 2147479552, fileOffset + count <= INT64_MAX; checked native buffer extent.
+. NOT_REGULAR=65547 rejects nonregular files before reading; native errno stays visible.
+get from RegularFileReadAt for resource, fileOffset, buffer, bufferOffset, byteCount to transferred, status
+done
+
+. One write attempt from an owned native buffer; expose partial counts and errno.
+get from FDWrite for resource, buffer, offset, byteCount to transferred, status
+done
+
+. Nonblocking CLOEXEC AF_UNIX stream client; opaque owned socket ticket.
+get from UnixSocketCreate for  to socket, status
+done
+
+. Connect a checked filesystem or abstract byte name; pending errno remains visible.
+get from UnixSocketConnect for socket, name, nameBytes, abstractName to status
+done
+
+. Resolve pending SO_ERROR and verify a peer; failed errno is stable.
+get from SocketConnectStatus for socket to status
+done
+
+. One SIGPIPE-safe send; SCM_RIGHTS duplicates resources without consuming ownership.
+get from SendMessage for socket, buffer, offset, byteCount, resources, resourceCount to transferred, status
+done
+
+. One bounded receive; adopt fresh tickets or close every unadopted received FD.
+get from ReceiveMessage for socket, buffer, offset, byteCount, resourceCapacity to transferred, resources, resourceCount, flags, status
+done
+
+. Create a sized memfd protected against both shrinking and growth.
+get from SharedMemoryCreate for byteCount to resource, status
+done
+
+. Map only sealed immutable extents; returned region uses ordinary Buffer operations.
+get from MapShared for resource, offset, byteCount to buffer, status
+done
+
+. Create a nonblocking CLOEXEC eventfd wake resource.
+get from WakeCreate for  to resource, status
+done
+
+. Signal once; cross-context permission is limited to this operation.
+get from WakeSignal for resource to status
+done
+
+. Create a bounded ppoll waitset with capacity1..1024.
+get from WaitSetCreate for capacity to waitset, status
+done
+
+. Register one owned descriptor with READ1/WRITE2 interests and scalar cookie.
+get from WaitSetAdd for waitset, resource, interests, cookie to status
+done
+
+. Remove a registration and release its persistent ownership pin.
+get from WaitSetRemove for waitset, resource to status
+done
+
+. Wait against an absolute monotonic deadline; readiness beats an expired timeout.
+get from WaitSetWait for waitset, hasDeadline, deadlineNs, maxEvents to readyCount, status
+done
+
+. Inspect a stable 1-based snapshot in registration order without allocation.
+get from WaitSetEventAt for waitset, index to cookie, events, status
+done

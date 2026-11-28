@@ -1,0 +1,92 @@
+set to Copy for sourceAddress, destinationAddress, byteCount
+    set call __RawCopy for sourceAddress, destinationAddress, byteCount
+done
+
+set to Move for sourceAddress, destinationAddress, byteCount
+    set call __RawMove for sourceAddress, destinationAddress, byteCount
+done
+
+set to Zero for destinationAddress, byteCount
+    set call __RawZero for destinationAddress, byteCount
+done
+
+get from Compare for leftAddress, rightAddress, byteCount to result
+    get call __RawCompare for leftAddress, rightAddress, byteCount to result
+done
+
+get from ReadByte for address to byte
+    get call __RawReadByte for address to byte
+done
+
+set to WriteByte for address, byte
+    set call __RawWriteByte for address, byte
+done
+
+get from AlignUp for value, alignment to result
+    if alignment = 0
+        fail 1
+    end if
+    remainder = value % alignment
+    if remainder = 0
+        result = value
+    else
+        result = value + alignment
+        result = result - remainder
+    end if
+done
+
+get from AlignDown for value, alignment to result
+    if alignment = 0
+        fail 1
+    end if
+    remainder = value % alignment
+    result = value - remainder
+done
+
+get from IsAligned for value, alignment to result
+    if alignment = 0
+        fail 1
+    end if
+    remainder = value % alignment
+    if remainder = 0
+        result = 1
+    else
+        result = 0
+    end if
+done
+
+set to __RawCopy for sourceAddress, destinationAddress, byteCount
+done
+
+set to __RawMove for sourceAddress, destinationAddress, byteCount
+done
+
+set to __RawZero for destinationAddress, byteCount
+done
+
+get from __RawCompare for leftAddress, rightAddress, byteCount to result
+done
+
+get from __RawReadByte for address to byte
+done
+
+set to __RawWriteByte for address, byte
+done
+
+get from __ReadByte for value, offset to byte
+done
+
+set to __WriteByte for value, offset, byte
+done
+
+set to __ResizeZero for destination, size
+done
+
+set to __CopyRange for source, sourceOffset, destination, destinationOffset, byteCount
+done
+
+get from __ReadWordRaw for value, offset to word
+done
+
+set to __WriteWordRaw for value, offset, word
+done

@@ -1,0 +1,44 @@
+{
+  "schema": "wbl-supported-build-toolchain-v1",
+  "status": "SDK2.0.0 RC build qualification candidate;not a release",
+  "go": {
+    "version": "go1.27.4",
+    "languageDirective": "1.27.0",
+    "executableSHA256": "de0ae3e082ce7599eae4fb69fa2ef1e43b8f31ffd3fce62cdf81930aa9005050",
+    "archiveSHA256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+    "criticalTools": {
+      "pkg/tool/linux_amd64/asm": "a67997d99985e3ef3ecd30f029685d67d778a0c8f78b852396ef7738426c04b5",
+      "pkg/tool/linux_amd64/cgo": "0ac696dfbbcdd912cb833d7190c7f91388bac2d89d4dc79c8915a4e43239b675",
+      "pkg/tool/linux_amd64/compile": "40307e5f5c65a4b4220bbf35dbe014348780589ea2964003f0bf318fa14640e1",
+      "pkg/tool/linux_amd64/cover": "2b7a8781df1d9dfed7f1d394335f0834fb1059fe1d75789bcaebf090fc9f60c5",
+      "pkg/tool/linux_amd64/fix": "f4433fdcefac03c12434324a88130681e43fc0c8f4340f0a12d08a152043f71c",
+      "pkg/tool/linux_amd64/link": "e2248a29fbbf15dac1fe72c9d646776dbcd38c9813b78182fe01a4a47f3299c3",
+      "pkg/tool/linux_amd64/preprofile": "e812e1bcc739468e98a844431ff99d321c1190333ba221e46c8b033e8690b451",
+      "pkg/tool/linux_amd64/vet": "d8a579657a9222c8e69e19e3f9783d5694976b2a0bbf39cda12e90e49944ba52"
+    },
+    "support": "Until two newer major Go versions;review security patches before each qualification"
+  },
+  "node": {
+    "version": "v26.13.1",
+    "executableSHA256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "archiveSHA256": "5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864",
+    "LTS": "Lithium",
+    "maintenanceStart": "2027-10-20",
+    "supportEnd": "2029-04-30"
+  },
+  "npm": {
+    "version": "11.20.0",
+    "cliSHA256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+  },
+  "policy": {
+    "explicitPathsRequired": [
+      "WBL_GO",
+      "WBL_NODE when --node is selected"
+    ],
+    "GOTOOLCHAIN": "local",
+    "GOENV": "off",
+    "unrelatedDependencyUpdates": false,
+    "extensionHostNodeVersionUnchanged": true,
+    "globalInstallations": false
+  }
+}

@@ -1,0 +1,55 @@
+get from Add for left, right to result
+    result = left + right
+done
+
+get from Subtract for left, right to result
+    result = left - right
+done
+
+get from Multiply for left, right to result
+    result = left * right
+done
+
+get from Divide for left, right to result
+    result = left / right
+done
+
+get from Modulo for left, right to result
+    result = left % right
+done
+
+get from Compare for left, right to result
+    if left < right
+        result = -1
+    else
+        if left > right
+            result = 1
+        else
+            result = 0
+        end if
+    end if
+done
+
+get from Abs for value to result
+    if value < 0
+        result = 0 - value
+    else
+        result = value
+    end if
+done
+
+get from Min for left, right to result
+    if left < right
+        result = left
+    else
+        result = right
+    end if
+done
+
+get from Max for left, right to result
+    if left > right
+        result = left
+    else
+        result = right
+    end if
+done

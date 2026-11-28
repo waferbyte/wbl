@@ -1,0 +1,12 @@
+{
+  "commit": "c653145fd4dcb70bf4112c8f92c3029bd67cfc1c",
+  "files": {
+    "MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+    "sdk-packaging/final-freeze/assemble.py": "cc66222f8b47dee0da85e4ff097b2b7a3d6ef49a003d78ed2291359b0460f0a9",
+    "sdk-packaging/final-freeze/prepare_signing_inputs.py": "06e0ddfaa464d75fbd1b3f8f5029a14c70ff77c1ffcb5675dc81776e53a32238",
+    "sdk-packaging/sdk2-build.py": "e439facfd609a1afe6f15dfa6183874fb1c7aa3dfaecf399c750e001b32b8f6d",
+    "sdk-packaging/sdk2_coordinated.py": "6fcb3f8dcb5a7f20ea672a1826fc4c869cc7834739ac2601f756438c7d03e982"
+  },
+  "schema": "wbl-corresponding-production-source-v1",
+  "scope": "Exact delivered source; no secret keys or dependency binaries"
+}

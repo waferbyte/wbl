@@ -1,0 +1,5 @@
+schema = "waferbyte.sdk.components.lock.v1"
+sdk_version = "2.0.0"
+status = "LOCAL RELEASE CANDIDATE"
+compiler_commit = "69aa436bf402d43c02bad40bd5055a10bd096830"
+compiler_sha256 = "122f9436a3467aa6ff815f3813a6eea357f5714ee750e244d7493d779cf474a6"

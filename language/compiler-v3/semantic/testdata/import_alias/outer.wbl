@@ -1,0 +1,4 @@
+import module.wbl 8f6e3b0e86e1053a2f450fdb1573151f3bd3410f7ff3fb47500e58b98ccc99c3 as internal as outer
+value = 40
+get call outer.Pair for value to first, second, third
+return third

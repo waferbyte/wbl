@@ -1,0 +1,5 @@
+import leaf.wbl 33d64bb6afc807abae300d3759a806c8ec89eab723131d629219450d7493e10a as internal as inner
+get from Pair for value to first, second, third
+    get call inner.Pair for value to first, second
+    third = value + 2
+done

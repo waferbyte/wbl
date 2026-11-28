@@ -1,0 +1,341 @@
+{
+  "schema": "wbl-external-dependencies-v1",
+  "verifiedDate": "2026-11-26",
+  "supportedHost": "Ubuntu22.04.5 Linux x86-64",
+  "classification": {
+    "A": "basic SDK installation",
+    "B": "ordinary hosted development",
+    "C": "editor",
+    "D": "debugger",
+    "E": "UEFI execution",
+    "F": "freestanding/native embedding",
+    "G": "corresponding source rebuild",
+    "H": "qualification only"
+  },
+  "dependencies": [
+    {
+      "name": "ubuntu-host",
+      "categories": [
+        "A",
+        "B"
+      ],
+      "qualifiedVersion": "Ubuntu22.04.5 LTS Linux x86-64",
+      "purpose": "Installation/kernel/local filesystem contract",
+      "upstream": "https://ubuntu.com/download",
+      "authentication": "Ubuntu authenticated installation media and signed APT updates",
+      "license": "Ubuntu package collection; per-package licenses",
+      "requirement": "mandatory",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "python3",
+      "categories": [
+        "A"
+      ],
+      "qualifiedVersion": "Ubuntu python3.10 3.10.12-1~22.04.18; metapackage3.10.6-1~22.04.1",
+      "purpose": "SDK manager/verification, not compiler runtime",
+      "upstream": "https://packages.ubuntu.com/jammy/python3",
+      "authentication": "Ubuntu InRelease/index/package signature-hash chain",
+      "license": "PSF and bundled licenses",
+      "requirement": "mandatory for install/verify",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "host-runtime",
+      "categories": [
+        "B"
+      ],
+      "qualifiedVersion": "Linux x86-64 kernel/procfs, owned local filesystem",
+      "purpose": "Self-contained four SDK binaries; no external C toolchain",
+      "upstream": "https://ubuntu.com/about/release-cycle",
+      "authentication": "Ubuntu distribution authority",
+      "license": "Linux GPL-2.0; OS per-file licenses",
+      "requirement": "mandatory",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "code",
+      "categories": [
+        "C"
+      ],
+      "qualifiedVersion": "Microsoft VSCode1.148.0 API1.148.0 Linux x64",
+      "purpose": "Optional graphical extension host",
+      "upstream": "https://code.visualstudio.com/updates/v1_148",
+      "authentication": "Official Microsoft HTTPS stable update metadata SHA-256; no detached signature claim",
+      "license": "Microsoft proprietary product terms; external acquisition only",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "editor-runtime",
+      "categories": [
+        "C"
+      ],
+      "qualifiedVersion": "Official Code Ubuntu22.04 library dependency closure",
+      "purpose": "GTK3/NSS/X11/xcb/GBM/DRM/ALSA/libsecret/DBus and GUI session",
+      "upstream": "https://packages.ubuntu.com/jammy/",
+      "authentication": "Ubuntu signed repositories; actual ELF closure checked",
+      "license": "Per-package LGPL/BSD/MIT and other notices",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "gdb",
+      "categories": [
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiedVersion": "Ubuntu12.1-0ubuntu1~22.04.2",
+      "purpose": "Hosted/native WBLDBG backend",
+      "upstream": "https://packages.ubuntu.com/jammy/gdb",
+      "authentication": "Ubuntu signed repositories",
+      "license": "GPL-3.0-or-later",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "qemu",
+      "categories": [
+        "E",
+        "F"
+      ],
+      "qualifiedVersion": "11.1.3 + upstream33e7c328e0ed776703fd4dc0ff222194e70f601d",
+      "purpose": "Qualified TCG native execution/debugging",
+      "upstream": "https://www.qemu.org/download/",
+      "authentication": "Official source GPG CEACC9E15534EBABB82D3FA03353C9CEF108B584 plus retained exact upstream fix and independent reconstruction",
+      "license": "GPL-2.0; per-file/ROM exceptions and corresponding-source obligations",
+      "requirement": "optional; user source reconstruction selected",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "qemu-runtime",
+      "categories": [
+        "E",
+        "F"
+      ],
+      "qualifiedVersion": "Ubuntu libc2.35/glib2.72.4/libpcre3/zlib1g",
+      "purpose": "Reconstructed emulator shared library closure and seven colocated signed-source ROMs",
+      "upstream": "https://packages.ubuntu.com/jammy/",
+      "authentication": "Signed Ubuntu packages plus signed QEMU source ROM identities",
+      "license": "LGPL/Zlib/BSD/GPL per file",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "ovmf",
+      "categories": [
+        "E"
+      ],
+      "qualifiedVersion": "2022.02-3ubuntu0.22.04.7, exact non-secure CODE/VARS",
+      "purpose": "UEFI firmware",
+      "upstream": "https://packages.ubuntu.com/jammy/ovmf",
+      "authentication": "Ubuntu signed packages and protected exact firmware hashes",
+      "license": "BSD-2-Clause-Patent and per-file notices",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "nasm",
+      "categories": [
+        "F"
+      ],
+      "qualifiedVersion": "2.15.05-1",
+      "purpose": "Freestanding debugger bootstrap assembler",
+      "upstream": "https://packages.ubuntu.com/jammy/nasm",
+      "authentication": "Ubuntu signed packages",
+      "license": "BSD-2-Clause",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "binutils",
+      "categories": [
+        "F",
+        "G"
+      ],
+      "qualifiedVersion": "2.38-4ubuntu2.12",
+      "purpose": "Embedding/source link tools and freestanding bootstrap ld",
+      "upstream": "https://packages.ubuntu.com/jammy/binutils",
+      "authentication": "Ubuntu signed packages",
+      "license": "GPL-3.0-or-later and per-file notices",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "grub",
+      "categories": [
+        "F"
+      ],
+      "qualifiedVersion": "2.06-2ubuntu7.2 grub-common and grub-pc-bin",
+      "purpose": "grub-mkimage and i386-pc data, no machine bootloader installation",
+      "upstream": "https://packages.ubuntu.com/jammy/grub-pc-bin",
+      "authentication": "Ubuntu signed packages",
+      "license": "GPL-3.0-or-later and per-file notices",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "gcc-c-headers",
+      "categories": [
+        "F",
+        "G"
+      ],
+      "qualifiedVersion": "GCC11.4.0 Ubuntu11.4.0-1ubuntu1~22.04.3; libc6-dev2.35-0ubuntu3.18",
+      "purpose": "Native C embedding and CGO source reconstruction",
+      "upstream": "https://packages.ubuntu.com/jammy/gcc",
+      "authentication": "Ubuntu signed packages",
+      "license": "GCC GPL-3.0 with applicable runtime exception; glibc LGPL-2.1-or-later",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "go",
+      "categories": [
+        "G"
+      ],
+      "qualifiedVersion": "1.27.4 linux-amd64",
+      "purpose": "Four SDK native component source builds only",
+      "upstream": "https://go.dev/dl/",
+      "authentication": "Official HTTPS metadata SHA256 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+      "license": "BSD-3-Clause and PATENTS",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "node-npm",
+      "categories": [
+        "G"
+      ],
+      "qualifiedVersion": "Node26.13.1 LTS with npm11.20.0 linux-x64",
+      "purpose": "Extension source packaging only",
+      "upstream": "https://nodejs.org/dist/v26.13.1/",
+      "authentication": "SHASUMS256 signed with official Node release keys; selected signer5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+      "license": "MIT plus bundled third-party notices",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "npm-graph",
+      "categories": [
+        "G"
+      ],
+      "qualifiedVersion": "Exact131-package lock SHA7815c2a0d5aa51b5b0a12d1728f22b7775b1b5032c0920b7275e12a6eb49df3d",
+      "purpose": "Extension rebuild dependencies, scripts disabled during acquisition",
+      "upstream": "https://registry.npmjs.org/",
+      "authentication": "Exact package-lock integrity and official registry HTTPS; lock is trusted through source authority",
+      "license": "Per-package licenses in SDK BUILD_DEPENDENCIES and actual licenses",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "qemu-build",
+      "categories": [
+        "G"
+      ],
+      "qualifiedVersion": "Ubuntu G++11.4 make4.3 Ninja1.10.1 pkg-config Python3.10-venv/tomli/wheel glib/zlib dev patch bzip2",
+      "purpose": "Optional end-user emulator reconstruction, not runtime dependency",
+      "upstream": "https://packages.ubuntu.com/jammy/",
+      "authentication": "Ubuntu signed repositories, signed source vendored Meson wheels",
+      "license": "Per-package and vendored wheel license/source requirements",
+      "requirement": "optional",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    },
+    {
+      "name": "qualification-infrastructure",
+      "categories": [
+        "H"
+      ],
+      "qualifiedVersion": "bubblewrap/unshare/gpgv/curl/fakeroot/Xvfb/AT-SPI/dbus/Python test harness/Go tests/historical1.0.3 fixture compiler",
+      "purpose": "Isolated preparation and automated qualification only; not ordinary user requirements",
+      "upstream": "https://packages.ubuntu.com/jammy/",
+      "authentication": "Authenticated OS packages and protected source/fixture identities",
+      "license": "Per-package licenses; retained internal fixtures not distributed",
+      "requirement": "not a developer profile",
+      "host": "Linux x86-64 Ubuntu22.04",
+      "discovery": "Selected PATH executable or explicit --tool override; firmware explicit paths; SDK adjacent library root",
+      "delivery": "Authenticated Ubuntu packages or official upstream acquisition/end-user reconstruction; no mandatory third-party bundle"
+    }
+  ],
+  "profiles": {
+    "minimal": [
+      "ubuntu-host",
+      "python3",
+      "host-runtime"
+    ],
+    "editor": [
+      "code",
+      "editor-runtime"
+    ],
+    "hosted-debug": [
+      "gdb"
+    ],
+    "uefi-build": [],
+    "uefi-debug": [
+      "gdb",
+      "qemu",
+      "qemu-runtime",
+      "ovmf"
+    ],
+    "freestanding-object": [],
+    "native-embed": [
+      "gcc-c-headers",
+      "binutils"
+    ],
+    "freestanding-debug": [
+      "gdb",
+      "qemu",
+      "qemu-runtime",
+      "nasm",
+      "binutils",
+      "grub"
+    ],
+    "source-native": [
+      "go",
+      "gcc-c-headers",
+      "binutils"
+    ],
+    "source-extension": [
+      "node-npm",
+      "npm-graph"
+    ]
+  },
+  "bundledExternalBinaries": false,
+  "networkBoundary": "Initial acquisition is explicit; installed workflows/doctor/helpers operate offline except make-offline-python-mirror --acquire-indexes and npm ci acquisition.",
+  "legalBoundary": "Technical qualification is not commercial/legal redistribution approval. External editor proprietary; optional custom-QEMU end-user source reconstruction chosen. Signing and public release remain owner decisions.",
+  "securityBoundary": "Dated bounded policy/vendor review, not vulnerability-free assessment; see docs/DEPENDENCY_SECURITY.md"
+}

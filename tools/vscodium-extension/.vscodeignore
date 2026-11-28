@@ -1,0 +1,16 @@
+.git/**
+.vscode/**
+node_modules/**
+build/**
+src/**
+test/**
+out/**
+!out/extension.js
+tsconfig.json
+*.vsix
+package-lock.json
+**/*.map
+README.local.md
+**/.DS_Store
+**/.env
+**/.env.*

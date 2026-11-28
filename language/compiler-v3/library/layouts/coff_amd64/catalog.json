@@ -1,0 +1,23 @@
+{
+  "schema": "wbl-layout-catalog-v1",
+  "catalogID": "layout.coff_amd64",
+  "version": "1.0",
+  "targetProfile": "coff-amd64",
+  "entries": [
+    {"view": "COFF_FILE_HEADER", "path": ["machine"], "offset": 1, "length": 2, "unit": "b", "viewSize": 20},
+    {"view": "COFF_FILE_HEADER", "path": ["numberOfSections"], "offset": 3, "length": 2, "unit": "b", "viewSize": 20},
+    {"view": "COFF_FILE_HEADER", "path": ["timeDateStamp"], "offset": 5, "length": 4, "unit": "b", "viewSize": 20},
+    {"view": "COFF_FILE_HEADER", "path": ["pointerToSymbolTable"], "offset": 9, "length": 4, "unit": "b", "viewSize": 20},
+    {"view": "COFF_FILE_HEADER", "path": ["numberOfSymbols"], "offset": 13, "length": 4, "unit": "b", "viewSize": 20},
+    {"view": "COFF_SECTION_HEADER", "path": ["name"], "offset": 1, "length": 8, "unit": "b", "viewSize": 40},
+    {"view": "COFF_SECTION_HEADER", "path": ["virtualSize"], "offset": 9, "length": 4, "unit": "b", "viewSize": 40},
+    {"view": "COFF_SECTION_HEADER", "path": ["virtualAddress"], "offset": 13, "length": 4, "unit": "b", "viewSize": 40},
+    {"view": "COFF_SECTION_HEADER", "path": ["sizeOfRawData"], "offset": 17, "length": 4, "unit": "b", "viewSize": 40},
+    {"view": "COFF_RELOCATION", "path": ["virtualAddress"], "offset": 1, "length": 4, "unit": "b", "viewSize": 10},
+    {"view": "COFF_RELOCATION", "path": ["symbolTableIndex"], "offset": 5, "length": 4, "unit": "b", "viewSize": 10},
+    {"view": "COFF_RELOCATION", "path": ["type"], "offset": 9, "length": 2, "unit": "b", "viewSize": 10},
+    {"view": "COFF_SYMBOL", "path": ["name"], "offset": 1, "length": 8, "unit": "b", "viewSize": 18},
+    {"view": "COFF_SYMBOL", "path": ["value"], "offset": 9, "length": 4, "unit": "b", "viewSize": 18},
+    {"view": "COFF_SYMBOL", "path": ["sectionNumber"], "offset": 13, "length": 2, "unit": "b", "viewSize": 18}
+  ]
+}

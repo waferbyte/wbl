@@ -1,0 +1,321 @@
+{
+  "schema": "wbl-parameterless-lsp-fixtures-v1",
+  "positive": [
+    {
+      "name": "omitted_get",
+      "source": "get from ReadSeven to value\n    value = 7\ndone\nget call ReadSeven for to observed\n"
+    },
+    {
+      "name": "omitted_method",
+      "source": "set to Initialize\n    ready = 1\ndone\nset call Initialize for\n"
+    },
+    {
+      "name": "empty_method",
+      "source": "set to Empty\ndone\n"
+    },
+    {
+      "name": "explicit_get",
+      "source": "get from ReadSeven for to value\n    value = 7\ndone\nget call ReadSeven for to observed\n"
+    },
+    {
+      "name": "explicit_method",
+      "source": "set to Initialize for\ndone\nset call Initialize for\n"
+    },
+    {
+      "name": "single_get",
+      "source": "get from Copy for input to result\n    result = input\ndone\nget call Copy for 7 to observed\n"
+    },
+    {
+      "name": "single_method",
+      "source": "set to Touch for input\n    input = 7\ndone\nvalue = 1\nset call Touch for value\n"
+    },
+    {
+      "name": "multi_get",
+      "source": "get from Add for a, b to result\n    result = a + b\ndone\nget call Add for 7, 9 to observed\n"
+    },
+    {
+      "name": "multi_method",
+      "source": "set to Touch for first, second\n    first = second\ndone\na = 1\nb = 2\nset call Touch for a, b\n"
+    },
+    {
+      "name": "empty_get_results",
+      "source": "get from Tick to\ndone\nget call Tick for to\n"
+    },
+    {
+      "name": "multiple_results",
+      "source": "get from Pair to a, b\n    a = 7\n    b = 9\ndone\nget call Pair for to first, second\n"
+    },
+    {
+      "name": "set_entry",
+      "source": "set to Start\n    success 0\ndone\n"
+    },
+    {
+      "name": "get_entry",
+      "source": "get from Start to\n    success 0\ndone\n"
+    },
+    {
+      "name": "recursive",
+      "source": "depth = 2\nget from Dive to result\n    if depth = 0\n        result = 1\n    else\n        depth = depth - 1\n        get call Dive for to result\n        result = result + 1\n    end if\ndone\nget call Dive for to observed\n"
+    },
+    {
+      "name": "comments_blank",
+      "source": "set to Initialize\n. body comment\n\n    ready = 1\ndone\n"
+    },
+    {
+      "name": "inline_comment_boundary",
+      "source": "set to Initialize . header\n\n    ready = 1\ndone\n"
+    },
+    {
+      "name": "get_continuation",
+      "source": "get from ReadSeven ~\n    to ~\n    value\n    value = 7\ndone\n"
+    },
+    {
+      "name": "set_continuation",
+      "source": "set to Initialize ~\n\n    ready = 1\ndone\n"
+    },
+    {
+      "name": "tabs_CRLF",
+      "source": "set\tto\tInitialize\r\n\tready = 1\r\ndone\r\n"
+    },
+    {
+      "name": "keyword_prefix_names",
+      "source": "get from Beforefor to value\n    value = 7\ndone\nset to ForgetTo\ndone\nget call Beforefor for to observed\nset call ForgetTo for\n"
+    },
+    {
+      "name": "get_first_call",
+      "source": "get from Seven for to value\n    value = 7\ndone\nget from ReadSeven to result\n    get call Seven for to result\ndone\n"
+    },
+    {
+      "name": "set_first_call",
+      "source": "set to Empty for\ndone\nset to Initialize\n    set call Empty for\ndone\n"
+    },
+    {
+      "name": "adjacent",
+      "source": "get from ReadSeven to value\n    value = 7\ndone\nset to Initialize\ndone\n"
+    },
+    {
+      "name": "unicode_comment",
+      "source": "set to Initialize\n. Unicode comment 🙂\n    ready = 1\ndone\n"
+    },
+    {
+      "name": "comment_consumes_newline",
+      "source": "set to F . comment\n value = 1\ndone\n",
+      "valid": true
+    }
+  ],
+  "negative": [
+    {
+      "name": "get_missing_for_one",
+      "source": "get from F a to result\ndone\n"
+    },
+    {
+      "name": "get_missing_for_many",
+      "source": "get from F a, b to result\ndone\n"
+    },
+    {
+      "name": "set_missing_for_one",
+      "source": "set to F a\ndone\n"
+    },
+    {
+      "name": "set_missing_for_many",
+      "source": "set to F a, b\ndone\n"
+    },
+    {
+      "name": "get_continued_parameter",
+      "source": "get from F ~\n a to result\ndone\n"
+    },
+    {
+      "name": "set_continued_parameter",
+      "source": "set to F ~\n a\ndone\n"
+    },
+    {
+      "name": "continued_body_on_header",
+      "source": "set to F ~\n value = 1\ndone\n"
+    },
+    {
+      "name": "get_name",
+      "source": "get from to value\ndone\n"
+    },
+    {
+      "name": "set_name",
+      "source": "set to\ndone\n"
+    },
+    {
+      "name": "result_leading_comma",
+      "source": "get from F to , value\ndone\n"
+    },
+    {
+      "name": "result_trailing_comma",
+      "source": "get from F to value,\ndone\n"
+    },
+    {
+      "name": "parameter_double_comma",
+      "source": "get from F for a,, b to value\ndone\n"
+    },
+    {
+      "name": "set_parameter_comma",
+      "source": "set to F for a,\ndone\n"
+    },
+    {
+      "name": "get_duplicate_for",
+      "source": "get from F for for to value\ndone\n"
+    },
+    {
+      "name": "set_duplicate_for",
+      "source": "set to F for for\ndone\n"
+    },
+    {
+      "name": "duplicate_to",
+      "source": "get from F to to value\ndone\n"
+    },
+    {
+      "name": "keyword_order",
+      "source": "get from F to value for a\ndone\n"
+    },
+    {
+      "name": "get_trailing_name",
+      "source": "get from F to value trailing\ndone\n"
+    },
+    {
+      "name": "set_trailing_name",
+      "source": "set to F trailing\ndone\n"
+    },
+    {
+      "name": "get_missing_to",
+      "source": "get from F\ndone\n"
+    },
+    {
+      "name": "incomplete_get",
+      "source": "get from F to value\n"
+    },
+    {
+      "name": "incomplete_set",
+      "source": "set to F\n"
+    },
+    {
+      "name": "method_header_end",
+      "source": "set to F done\n"
+    },
+    {
+      "name": "results_missing_comma",
+      "source": "get from F to a b\ndone\n"
+    },
+    {
+      "name": "method_inline_body",
+      "source": "set to F value = 1\ndone\n"
+    },
+    {
+      "name": "invalid_continuation",
+      "source": "get from F ~ trailing\n to value\ndone\n"
+    },
+    {
+      "name": "get_call_for_required",
+      "source": "get from F for input to value\n    value = input\ndone\nget call F input to result\n"
+    },
+    {
+      "name": "set_call_for_required",
+      "source": "set to F for input\ndone\nset call F input\n"
+    },
+    {
+      "name": "get_call_argument_for_required",
+      "source": "get from F for a to value\ndone\nget call F a to result\n"
+    },
+    {
+      "name": "set_call_argument_for_required",
+      "source": "set to F for a\ndone\nset call F a\n"
+    },
+    {
+      "name": "nested_semantically_invalid",
+      "source": "set to Outer\n    set to Inner\n    done\ndone\n"
+    },
+    {
+      "name": "duplicate_results",
+      "source": "get from F to value, value\ndone\n"
+    },
+    {
+      "name": "later_header_not_absorbed",
+      "source": "set to F argument\ndone\nset to Later for\ndone\n"
+    }
+  ],
+  "imported_dependency": "get from Pair to first, second\n    first = 7\n    second = 9\ndone\nset to Probe\n    get call Pair for to a, b\ndone\n",
+  "edits": [
+    {
+      "name": "omitted",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "explicit_empty",
+      "source": "get from Read for to value\n    value = 7\ndone\nset to Initialize for\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "first_get_parameter",
+      "source": "get from Read for input to value\n    value = 7\ndone\nset to Initialize for\ndone\nset to Start\n    get call Read for 7 to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 1
+    },
+    {
+      "name": "remove_get_parameter",
+      "source": "get from Read for to value\n    value = 7\ndone\nset to Initialize for\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "omit_get_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "first_method_parameter",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for input\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for observed\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "missing_required_method_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize input\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for observed\n    success observed\ndone\n",
+      "valid": false,
+      "inputs": 0
+    },
+    {
+      "name": "restore_method_for",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for input\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for observed\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "remove_final_method_parameter",
+      "source": "get from Read to value\n    value = 7\ndone\nset to Initialize for\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "body_edit",
+      "source": "get from Read to value\n    value = 9\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "whitespace_comment_edit",
+      "source": "\n. Unicode comment 🙂\n\nget from Read to value\n    value = 9\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    },
+    {
+      "name": "missing_required_get_for",
+      "source": "get from Read input to value\n    value = 7\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for 7 to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": false,
+      "inputs": 1
+    },
+    {
+      "name": "repair_final",
+      "source": "\n\nget from Read to value\n    value = 9\ndone\nset to Initialize\ndone\nset to Start\n    get call Read for to observed\n    set call Initialize for\n    success observed\ndone\n",
+      "valid": true,
+      "inputs": 0
+    }
+  ]
+}

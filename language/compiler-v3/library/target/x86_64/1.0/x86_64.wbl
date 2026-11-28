@@ -1,0 +1,116 @@
+get from CPUID for leaf, subleaf to a, b, c, d
+done
+
+get from ReadCR0 for to value
+done
+
+set to WriteCR0 for value
+done
+
+get from ReadCR2 for to value
+done
+
+get from ReadCR3 for to value
+done
+
+set to WriteCR3 for value
+done
+
+get from ReadCR4 for to value
+done
+
+get from ReadFlags for to value
+done
+
+get from FreestandingEnvironment for to address
+done
+
+get from ExecutionContextSize for to sizeBytes
+done
+
+get from ExecutionContextAlignment for to alignmentBytes
+done
+
+get from CurrentExecutionContextIdentity for to identity
+done
+
+get from IsCurrentExecutionContext for expectedIdentity to valid
+done
+
+set to TransferNoReturn for entryAddress, environmentAddress
+done
+
+set to TransferNoReturnWithContext for entryAddress, environmentAddress, executionContextAddress
+done
+
+set to WriteCR4 for value
+done
+
+set to DisableInterrupts for
+done
+
+set to EnableInterrupts for
+done
+
+set to Halt for
+done
+
+set to Pause for
+done
+
+set to LoadGDT for address
+done
+
+set to LoadIDT for address
+done
+
+set to LoadTR for selector
+done
+
+set to InvalidatePage for address
+done
+
+get from ReadMSR for msr to low, high
+done
+
+set to WriteMSR for msr, low, high
+done
+
+get from In8 for port to value
+done
+
+get from In16 for port to value
+done
+
+get from In32 for port to value
+done
+
+get from ReadMMIO32 for address to value
+done
+
+set to WriteMMIO32 for address, value
+done
+
+set to Out8 for port, value
+done
+
+set to Out16 for port, value
+done
+
+set to Out32 for port, value
+done
+
+get from ReadTSC for to low, high
+done
+
+set to LoadFence for
+done
+
+set to StoreFence for
+done
+
+set to MemoryFence for
+done
+
+get from CompareExchange64 for address, expected, replacement to previous
+done

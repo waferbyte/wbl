@@ -1,0 +1,140 @@
+{
+  "schema": "wbl-native-effects-v1",
+  "profile": "x86_64-uefi",
+  "callABI": "x64-integer-pointer-words",
+  "maximumArguments": 16,
+  "managedWorkingBytesPerParameter": 512,
+  "methods": [
+    {
+      "name": "Stall",
+      "tableOffset": 96,
+      "methodOffset": 248,
+      "phase": "boot",
+      "return": "scalar",
+      "retains": false,
+      "callbacks": false,
+      "parameters": [
+        {
+          "kind": "word"
+        }
+      ]
+    },
+    {
+      "name": "OutputString",
+      "tableOffset": 64,
+      "methodOffset": 8,
+      "phase": "boot",
+      "return": "scalar",
+      "retains": false,
+      "callbacks": false,
+      "parameters": [
+        {
+          "kind": "interface"
+        },
+        {
+          "kind": "pointer",
+          "direction": "in",
+          "terminated16": true,
+          "maximum": 512
+        }
+      ]
+    },
+    {
+      "name": "GetTime",
+      "tableOffset": 88,
+      "methodOffset": 24,
+      "phase": "runtime",
+      "return": "scalar",
+      "retains": false,
+      "callbacks": false,
+      "parameters": [
+        {
+          "kind": "pointer",
+          "direction": "out",
+          "bytes": 16
+        },
+        {
+          "kind": "pointer",
+          "direction": "out",
+          "bytes": 16,
+          "nullable": true
+        }
+      ]
+    }
+  ],
+  "unknownMethods": "reject-before-invocation",
+  "managedOutput": "working-only; publication requires an explicit GET result adapter",
+  "namedAdapters": [
+    {
+      "operation": "uefi_allocate_pages",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_allocate_pool",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_call",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_console_write",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_copy_out",
+      "effects": "read-live-external-region; explicit-owned-result"
+    },
+    {
+      "operation": "uefi_exit_boot_services",
+      "effects": "private-retry-map; external-phase-transition",
+      "helpers": [
+        "uefi_get_memory_map"
+      ]
+    },
+    {
+      "operation": "uefi_free_pages",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_free_pool",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_image_handle",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_memory_map",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_memory_map_result",
+      "effects": "bounded-private-map; explicit-owned-results"
+    },
+    {
+      "operation": "uefi_get_runtime_services",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_system_table",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_time",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_get_time_result",
+      "effects": "private-time-buffer; explicit-owned-results"
+    },
+    {
+      "operation": "uefi_handle_protocol",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    },
+    {
+      "operation": "uefi_locate_protocol",
+      "effects": "validated-native-adapter; ordinary-result-and-owned-store-barriers"
+    }
+  ]
+}

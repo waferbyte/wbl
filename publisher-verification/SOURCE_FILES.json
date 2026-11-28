@@ -1,0 +1,10 @@
+{
+  "commit": "07ec36701bf668570427e3959e8f29dd4faf4990",
+  "files": {
+    "MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+    "publisher-bootstrap.sh": "5dd5d4de54c3ced38a1cb726e53f8e89797cdc2163e4e124c2ca308a91611170",
+    "sdk-manager-next.py": "15cc8ca205a19b534caa9b1b00b5a1572034f1e8e1ce643bc05c3251b0ce8f49"
+  },
+  "schema": "wbl-corresponding-production-source-v1",
+  "scope": "Exact delivered source; no secret keys or dependency binaries"
+}

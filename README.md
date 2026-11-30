@@ -526,6 +526,8 @@ If stuck — After a source change, repeat the removal, check and build before r
 
 ## Help and contributions
 
+Ask a setup or language question in [WBL Discussions](https://github.com/waferbyte/wbl/discussions). The [welcome post](https://github.com/waferbyte/wbl/discussions/3) explains where to share a project or propose an idea.
+
 [Report a reproducible problem](https://github.com/waferbyte/wbl/issues) or [contribute to WBL](CONTRIBUTING.md). Report security concerns through [SECURITY.md](SECURITY.md).
 
 ## Rebuild and redistribute

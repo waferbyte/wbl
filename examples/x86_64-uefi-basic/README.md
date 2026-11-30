@@ -1,6 +1,6 @@
 # SDK example
 
-WBL 1.2 project; requires wblc 1.2.0 and its authenticated SDK resources. SDK 2.0.0 remains unreleased.
+WBL 1.2 project; requires wblc 1.2.0 and its authenticated SDK resources. Use the signed SDK 2.0.0 final01 release.
 
 Build from this directory:
 

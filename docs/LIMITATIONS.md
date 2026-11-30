@@ -1,6 +1,6 @@
 # Qualified boundaries and release status
 
-The local final01 archive is unsigned private staging; owner-only signing, public trust establishment, actual rights/notice clearance and explicit public activation are external release actions. Accepted policies are not being reopened. No production key or signature is fabricated. Canonical RELEASE.json will bind exact final bytes; detached signatures leave the archive reproducible.
+The signed final01 SDK is public. Follow the [installation and authentication walkthrough](../README.md#install-wbl-and-run-your-first-program). The documents embedded in the frozen archive describe its earlier packaging checkpoint.
 
 Supported host is Ubuntu 22.04.5 Linux x86-64 with documented optional editor/debugger/native prerequisites. Supported targets are hosted Linux, UEFI and freestanding x86-64. No Windows, macOS, ARM, browser, physical-firmware platform or all-Linux-distributions support is claimed. Source/project format remains platform-independent in direction. No global setup or network dependency is introduced into ordinary provisioned SDK use.
 

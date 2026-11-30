@@ -57,7 +57,4 @@ those licenses. The selected current source and protected original custom-QEMU
 provenance remain preserved for later review and defensive-publication assessment.
 
 Integrity (matching bytes), upstream publisher authentication, Waferbyte publisher
-authentication and licensing are separate. This SDK candidate and handover remain
-unsigned local artifacts. No private keys, signing identity or public publication was
-created. Legal/commercial approval, Waferbyte signing and defensive-disclosure scope
-remain separate owner decisions; do not present technical qualification as approval.
+authentication and licensing are separate. The frozen SDK records an earlier packaging checkpoint. For the public final01 signing edition, use the [release authentication guide](PUBLIC_VERIFICATION.md).

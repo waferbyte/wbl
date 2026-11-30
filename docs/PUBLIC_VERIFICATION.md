@@ -6,4 +6,4 @@ From a new course folder, place the release assets together in `delivery/`. Foll
 
 The expected release is `WBL-SDK-2.0.0-stable-1`. Manifest SHA-256 is `30a2153432d4829f468ab622a068c0626283a7c7cc77714a9d8e982e4d284756`. The manifest is valid from 2026-11-28T18:53:57Z through 2027-02-26T18:53:57Z. Retain the highest verified sequence floor and obtain current revocation information from trusted channels. Offline verification only checks the available snapshot.
 
-Install the archive using the digest in the authenticated manifest. An isolated installation on the qualified host verified the installed manifest, passed the minimal prerequisite profile and printed `Hi` followed by a newline, with exit status 0 and empty standard error.
+Install the archive using the digest in the authenticated manifest. The earlier packaging-checkpoint example on the qualified host verified the installed manifest, passed the minimal prerequisite profile and printed `Hi` followed by a newline, with exit status 0 and empty standard error.

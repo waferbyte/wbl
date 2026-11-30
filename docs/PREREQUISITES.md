@@ -24,10 +24,7 @@ Do not acquire an unsupported vanilla Python 3.10 build in place of Ubuntu updat
 The minimal isolated Ubuntu Base fixture needed 44 Python dependency packages,
 18,813,218 downloaded bytes. A normal Desktop already supplies many of them.
 
-Authenticate the candidate's archive/manager through a separately trusted owner
-record, then follow INSTALLATION.md and FIRST_PROJECT.md. The local candidate is
-unsigned and unpublished. A checksum file downloaded with its payload is not an
-independent publisher identity. Installation and normal project work use no network.
+Use the [signed release walkthrough](../README.md#install-wbl-and-run-your-first-program) to authenticate the publisher, verify all required payloads and install the SDK. Once installed, normal hosted project work can proceed offline.
 
 ```sh
 python3 -B "$SDK/tools/sdk-manager.py" doctor --sdk-root "$SDK" --profile minimal

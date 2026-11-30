@@ -522,7 +522,7 @@ If stuck — After a source change, repeat the removal, check and build before r
 
 ## Keep learning
 
-[Read a program from top to bottom](https://waferbyte.com/learn/first-program/) continues in your practice project. The [ordered course](https://waferbyte.com/learn/) includes exercises. Use the [example catalog](https://waferbyte.com/examples/) to find a program by task.
+[Read a program from top to bottom](https://waferbyte.com/learn/first-program/) continues in your practice project. The [ordered course](https://waferbyte.com/learn/) includes exercises. Use the [example catalog](https://waferbyte.com/examples/) to find a program by task. You can also visit the [official Waferbyte YouTube channel](https://www.youtube.com/@waferbyte).
 
 ## Help and contributions
 

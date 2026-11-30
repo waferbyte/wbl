@@ -530,6 +530,14 @@ Ask a setup or language question in [WBL Discussions](https://github.com/waferby
 
 [Report a reproducible problem](https://github.com/waferbyte/wbl/issues) or [contribute to WBL](CONTRIBUTING.md). Report security concerns through [SECURITY.md](SECURITY.md).
 
+## Research & Publications
+
+Three papers by Chandan Kumar Shahi document the WBL data model, developer tooling and an experimental design decision. The [Waferbyte publications page](https://waferbyte.com/publications/) provides reading notes and PDF mirrors.
+
+- [Binary-native variables with invocation restoration, stable observation and live topology](https://doi.org/10.5281/zenodo.24685945) — How live Views, stable observation identity and call restoration work together.
+- [Exact-source dependency authentication with reviewed transitive hash transactions](https://doi.org/10.5281/zenodo.24688707) — How a change to one source file propagates through its importers and becomes a reviewed update.
+- [Threshold-triggered Wheel-and-Spoke preservation storage: bounded experiment and non-adoption results](https://doi.org/10.5281/zenodo.24689407) — Why a hosted memory experiment reduced some growth costs but was kept out of SDK 2.0.0.
+
 ## Rebuild and redistribute
 
 The four release attachments contain the exact matching source for the binaries and installer. Each is byte-identical to its copy in the SDK’s `sources/` directory. The signed release covers `RELEASE_LICENSE_INVENTORY.json`, which records the source digests and file inventories. GitHub also generates tag snapshots of this assembled repository. Use the four named source packages to reconstruct the released components. Their extracted source is organized under `language/`, `tools/`, `publisher-verification/` and `packaging/`. Follow [source build instructions](docs/SOURCE_BUILDS.md), component locks and [the source inventory](manifests/CORRESPONDING_SOURCE.json).
